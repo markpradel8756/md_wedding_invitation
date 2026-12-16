@@ -1,0 +1,360 @@
+<script setup lang="ts">
+import { Calendar, Image as ImageIcon, Music, Plus, Trash2, Upload } from 'lucide-vue-next'
+import type { GalleryImage, WeddingEvent, WeddingSettings } from '~/types/wedding'
+
+const emit = defineEmits<{
+  (e: 'changed'): void
+}>()
+
+const events = ref<WeddingEvent[]>([])
+const gallery = ref<GalleryImage[]>([])
+const settings = ref<WeddingSettings | null>(null)
+const audioAssets = ref<Array<{ id: string; file_name: string; public_url: string }>>([])
+const loading = ref(true)
+const notice = ref<string | null>(null)
+const errorMsg = ref<string | null>(null)
+
+// New Event Form
+const newEvent = reactive({
+  event_type: 'program' as 'ceremony' | 'reception' | 'program',
+  title: '',
+  event_time: '',
+  venue_name: '',
+  venue_address: '',
+  description: '',
+  map_url: '',
+  map_embed_url: '',
+  is_tba: false,
+  is_published: true
+})
+
+// Photo Upload Form
+const photoFile = ref<File | null>(null)
+const photoTitle = ref('')
+const photoCaption = ref('')
+const photoCategory = ref<'hero_polaroid' | 'gallery' | 'love_story'>('hero_polaroid')
+const photoRotation = ref(0)
+const uploadingPhoto = ref(false)
+
+// Audio Upload Form
+const audioFile = ref<File | null>(null)
+const audioTitle = ref('')
+const audioArtist = ref('')
+const uploadingAudio = ref(false)
+
+function showNotice(msg: string) {
+  notice.value = msg
+  errorMsg.value = null
+  setTimeout(() => {
+    if (notice.value === msg) notice.value = null
+  }, 4000)
+}
+
+async function loadData() {
+  loading.value = true
+  try {
+    const [evRes, galRes, setRes] = await Promise.all([
+      $fetch<{ events: WeddingEvent[] }>('/api/admin/events'),
+      $fetch<{ gallery: GalleryImage[] }>('/api/admin/gallery'),
+      $fetch<{ settings: WeddingSettings; audio_assets: any[] }>('/api/admin/settings')
+    ])
+    events.value = evRes.events
+    gallery.value = galRes.gallery
+    settings.value = setRes.settings
+    audioAssets.value = setRes.audio_assets
+    audioTitle.value = setRes.settings.background_music_title || ''
+    audioArtist.value = setRes.settings.background_music_artist || ''
+  } finally {
+    loading.value = false
+  }
+}
+
+async function saveEvent(ev: WeddingEvent) {
+  await $fetch(`/api/admin/events/${ev.id}`, {
+    method: 'PUT',
+    body: ev
+  })
+  showNotice(`Updated "${ev.title}".`)
+  emit('changed')
+}
+
+async function createEvent() {
+  if (!newEvent.title.trim()) return
+  const res = await $fetch<{ event: WeddingEvent }>('/api/admin/events', {
+    method: 'POST',
+    body: { ...newEvent }
+  })
+  events.value.push(res.event)
+  newEvent.title = ''
+  newEvent.event_time = ''
+  newEvent.venue_name = ''
+  newEvent.venue_address = ''
+  newEvent.description = ''
+  newEvent.map_url = ''
+  newEvent.map_embed_url = ''
+  showNotice(`Added "${res.event.title}".`)
+  emit('changed')
+}
+
+async function deleteEvent(id: string) {
+  if (!confirm('Delete this wedding event / program item?')) return
+  await $fetch(`/api/admin/events/${id}`, { method: 'DELETE' })
+  events.value = events.value.filter((e) => e.id !== id)
+  showNotice('Event deleted.')
+  emit('changed')
+}
+
+function onPhotoChange(e: Event) {
+  photoFile.value = (e.target as HTMLInputElement).files?.[0] || null
+}
+
+async function uploadPhoto() {
+  if (!photoFile.value) {
+    errorMsg.value = 'Please choose an image file (JPG, PNG, WEBP).'
+    return
+  }
+  uploadingPhoto.value = true
+  errorMsg.value = null
+  try {
+    const fd = new FormData()
+    fd.append('file', photoFile.value)
+    fd.append('assetType', photoCategory.value === 'hero_polaroid' ? 'couple_photo' : 'gallery_photo')
+    fd.append('title', photoTitle.value)
+    fd.append('caption', photoCaption.value)
+    fd.append('category', photoCategory.value)
+    fd.append('rotationDeg', String(photoRotation.value))
+
+    const res = await $fetch<{ gallery: GalleryImage | null }>('/api/admin/upload', {
+      method: 'POST',
+      body: fd
+    })
+    if (res.gallery) {
+      gallery.value.unshift(res.gallery)
+    }
+    photoFile.value = null
+    photoTitle.value = ''
+    photoCaption.value = ''
+    showNotice('Photograph uploaded to Supabase Storage and published!')
+    emit('changed')
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || 'Photo upload failed.'
+  } finally {
+    uploadingPhoto.value = false
+  }
+}
+
+async function deletePhoto(id: string) {
+  if (!confirm('Delete this photo from gallery and storage?')) return
+  await $fetch(`/api/admin/gallery/${id}`, { method: 'DELETE' })
+  gallery.value = gallery.value.filter((g) => g.id !== id)
+  showNotice('Photograph removed.')
+  emit('changed')
+}
+
+function onAudioChange(e: Event) {
+  audioFile.value = (e.target as HTMLInputElement).files?.[0] || null
+}
+
+async function uploadAudio() {
+  if (!audioFile.value) {
+    errorMsg.value = 'Please choose an audio file (MP3, WAV, M4A, OGG).'
+    return
+  }
+  uploadingAudio.value = true
+  errorMsg.value = null
+  try {
+    const fd = new FormData()
+    fd.append('file', audioFile.value)
+    fd.append('assetType', 'audio')
+    fd.append('title', audioTitle.value || audioFile.value.name)
+
+    await $fetch('/api/admin/upload', {
+      method: 'POST',
+      body: fd
+    })
+    if (audioArtist.value) {
+      await $fetch('/api/admin/settings', {
+        method: 'PUT',
+        body: {
+          background_music_title: audioTitle.value || audioFile.value.name,
+          background_music_artist: audioArtist.value
+        }
+      })
+    }
+    audioFile.value = null
+    await loadData()
+    showNotice('Background music uploaded and attached to the vinyl player!')
+    emit('changed')
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || 'Audio upload failed.'
+  } finally {
+    uploadingAudio.value = false
+  }
+}
+
+async function clearBackgroundMusic() {
+  await $fetch('/api/admin/settings', {
+    method: 'PUT',
+    body: { background_music_asset_id: null }
+  })
+  await loadData()
+  showNotice('Cleared custom background audio track.')
+  emit('changed')
+}
+
+onMounted(loadData)
+</script>
+
+<template>
+  <div v-if="loading" class="rounded-2xl border border-champagne bg-ivory p-10 text-center text-sm text-navy/65">
+    Loading events, photos, and music...
+  </div>
+
+  <div v-else class="space-y-8">
+    <div v-if="notice" class="rounded-xl bg-burnt-orange px-4 py-3 text-xs font-semibold text-ivory shadow">
+      {{ notice }}
+    </div>
+    <div v-if="errorMsg" class="rounded-xl bg-rust/15 px-4 py-3 text-xs font-semibold text-rust">
+      {{ errorMsg }}
+    </div>
+
+    <!-- 1. Couple Photographs & Gallery Uploader -->
+    <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+      <div class="flex items-center gap-2">
+        <ImageIcon class="h-5 w-5 text-burnt-orange" />
+        <h2 class="font-heading text-xl font-semibold text-navy">Couple’s Photographs &amp; Hero Polaroids</h2>
+      </div>
+      <p class="mt-1 font-body text-xs text-navy/70">
+        Upload Mark &amp; Desiree’s photos directly to Supabase Storage to replace the temporary hero Polaroid placeholders or expand the photo gallery.
+      </p>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-champagne-dark bg-ivory-cream p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="text-xs text-navy lg:col-span-2" @change="onPhotoChange" />
+        <input v-model="photoCaption" type="text" placeholder="Polaroid Caption" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy" />
+        <select v-model="photoCategory" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy">
+          <option value="hero_polaroid">Hero Polaroid</option>
+          <option value="gallery">Photo Gallery</option>
+          <option value="love_story">Love Story</option>
+        </select>
+        <button type="button" class="btn-rust py-2 text-xs" :disabled="uploadingPhoto" @click="uploadPhoto">
+          <Upload class="h-3.5 w-3.5" />
+          <span>{{ uploadingPhoto ? 'Uploading...' : 'Upload Photo' }}</span>
+        </button>
+      </div>
+
+      <div v-if="gallery.length > 0" class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div v-for="img in gallery" :key="img.id" class="rounded-xl border border-champagne bg-ivory-cream p-2.5">
+          <div class="aspect-square overflow-hidden rounded-lg bg-champagne/25">
+            <img :src="img.image_url" :alt="img.caption || 'Wedding photo'" class="h-full w-full object-cover" />
+          </div>
+          <p class="mt-2 truncate text-xs font-semibold text-navy">{{ img.caption || img.title || 'Untitled' }}</p>
+          <div class="mt-1 flex items-center justify-between text-[11px] text-navy/65">
+            <span class="capitalize">{{ img.category.replace('_', ' ') }}</span>
+            <button type="button" class="text-rust hover:underline" @click="deletePhoto(img.id)">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+      <p v-else class="mt-4 font-body text-xs italic text-navy/65">
+        No custom couple photos uploaded yet — temporary replaceable placeholders are currently displayed.
+      </p>
+    </div>
+
+    <!-- 2. Background Music (Vinyl Record Player) -->
+    <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+      <div class="flex items-center gap-2">
+        <Music class="h-5 w-5 text-burnt-orange" />
+        <h2 class="font-heading text-xl font-semibold text-navy">Vinyl Background Music</h2>
+      </div>
+      <p class="mt-1 font-body text-xs text-navy/70">
+        Upload an MP3, WAV, M4A, or OGG track you have permission to use. It plays only when guests click the vinyl record.
+      </p>
+
+      <div v-if="settings?.background_music_url" class="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-champagne bg-champagne/25 p-4">
+        <div class="flex-1">
+          <p class="text-xs font-bold text-navy">{{ settings.background_music_title }}</p>
+          <p class="text-[11px] text-navy/70">{{ settings.background_music_artist }}</p>
+        </div>
+        <audio :src="settings.background_music_url" controls class="h-9" />
+        <button type="button" class="text-xs font-semibold text-rust underline" @click="clearBackgroundMusic">
+          Remove Track
+        </button>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-champagne-dark bg-ivory-cream p-4 sm:grid-cols-4">
+        <input type="file" accept="audio/*" class="text-xs text-navy sm:col-span-2" @change="onAudioChange" />
+        <input v-model="audioTitle" type="text" placeholder="Song Title" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy" />
+        <button type="button" class="btn-rust py-2 text-xs" :disabled="uploadingAudio" @click="uploadAudio">
+          <Upload class="h-3.5 w-3.5" />
+          <span>{{ uploadingAudio ? 'Uploading...' : 'Upload Audio' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. Ceremony, Reception, Wedding Program & Venue Maps -->
+    <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+      <div class="flex items-center gap-2">
+        <Calendar class="h-5 w-5 text-burnt-orange" />
+        <h2 class="font-heading text-xl font-semibold text-navy">Ceremony, Reception, Program &amp; Maps</h2>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <div v-for="ev in events" :key="ev.id" class="rounded-xl border border-champagne bg-ivory-cream p-4 space-y-2.5">
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-4">
+            <select v-model="ev.event_type" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy">
+              <option value="ceremony">Ceremony</option>
+              <option value="reception">Reception</option>
+              <option value="program">Program Timeline</option>
+            </select>
+            <input v-model="ev.title" type="text" placeholder="Title" class="rounded-lg border border-champagne-dark bg-ivory px-2.5 py-1.5 text-xs font-semibold text-navy" />
+            <input v-model="ev.event_time" type="text" placeholder="Time (e.g., 3:00 PM)" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy" />
+            <input v-model="ev.venue_name" type="text" placeholder="Venue Name" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy" />
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input v-model="ev.venue_address" type="text" placeholder="Venue Address" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy" />
+            <input v-model="ev.map_url" type="url" placeholder="Google Maps Directions URL (https://...)" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy" />
+          </div>
+          <textarea v-model="ev.description" rows="2" placeholder="Description" class="w-full rounded-lg border border-champagne bg-ivory p-2 text-xs text-navy" />
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-4 text-xs text-navy">
+              <label class="inline-flex items-center gap-1.5">
+                <input v-model="ev.is_tba" type="checkbox" class="accent-rust" />
+                Mark as TBA
+              </label>
+              <label class="inline-flex items-center gap-1.5">
+                <input v-model="ev.is_published" type="checkbox" class="accent-rust" />
+                Published
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="rounded-full bg-navy px-3.5 py-1 text-xs font-semibold text-ivory hover:bg-rust" @click="saveEvent(ev)">
+                Save Event
+              </button>
+              <button type="button" class="rounded-full border border-rust/40 p-1.5 text-rust hover:bg-rust hover:text-ivory" @click="deleteEvent(ev.id)">
+                <Trash2 class="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add New Event / Program Item -->
+      <div class="mt-5 rounded-xl border border-dashed border-champagne-dark bg-champagne/20 p-4 space-y-2.5">
+        <p class="font-heading text-xs font-bold uppercase tracking-wider text-rust">Add Program Item or Venue Detail</p>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-4">
+          <select v-model="newEvent.event_type" class="rounded-lg border border-champagne-dark bg-ivory px-2.5 py-1.5 text-xs text-navy">
+            <option value="program">Program Item</option>
+            <option value="ceremony">Ceremony</option>
+            <option value="reception">Reception</option>
+          </select>
+          <input v-model="newEvent.title" type="text" placeholder="Title (e.g., Processional)" class="rounded-lg border border-champagne-dark bg-ivory px-2.5 py-1.5 text-xs text-navy" />
+          <input v-model="newEvent.event_time" type="text" placeholder="Time (e.g., 4:00 PM)" class="rounded-lg border border-champagne-dark bg-ivory px-2.5 py-1.5 text-xs text-navy" />
+          <button type="button" class="btn-rust py-1.5 text-xs" @click="createEvent">
+            <Plus class="h-3.5 w-3.5" /> Add Item
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

@@ -1,0 +1,201 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #192F4F;
+    color: #F8F5EB;
+    font-family: 'Lora', Georgia, serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #192F4F;
+    color: #F8F5EB;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #C65D32;
+    color: #F8F5EB;
+  }
+}
+
+/* Deep navy scrapbook canvas with subtle velvet depth & linen warmth */
+.scrapbook-canvas {
+  background-color: #192F4F;
+  background-image:
+    radial-gradient(ellipse at 20% 10%, rgba(224, 213, 178, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 35%, rgba(198, 93, 50, 0.09) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 85%, rgba(17, 33, 56, 0.75) 0%, transparent 70%);
+}
+
+/* Vintage Ivory Cotton Stationery Paper */
+.paper-ivory {
+  background-color: #F8F5EB;
+  background-image:
+    linear-gradient(180deg, rgba(248, 245, 235, 0.84) 0%, rgba(241, 235, 220, 0.9) 100%),
+    url('/images/paper-texture-ivory.jpg');
+  background-size: cover;
+  color: #192F4F;
+  box-shadow:
+    0 20px 50px -14px rgba(8, 16, 30, 0.58),
+    0 6px 16px -4px rgba(8, 16, 30, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 0 0 1px rgba(224, 213, 178, 0.65);
+}
+
+/* Vintage Champagne Stationery Card */
+.paper-champagne {
+  background-color: #E0D5B2;
+  background-image:
+    linear-gradient(160deg, rgba(236, 228, 202, 0.88) 0%, rgba(224, 213, 178, 0.92) 55%, rgba(203, 185, 138, 0.88) 100%),
+    url('/images/paper-texture-ivory.jpg');
+  background-size: cover;
+  color: #192F4F;
+  box-shadow:
+    0 22px 52px -12px rgba(8, 16, 30, 0.6),
+    0 6px 18px -4px rgba(8, 16, 30, 0.35),
+    inset 0 1px 0 rgba(248, 245, 235, 0.75);
+}
+
+/* Scalloped Vintage Stationery Edge Frame */
+.scalloped-card {
+  position: relative;
+  border-radius: 18px;
+}
+
+.scalloped-card::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 22px;
+  background-image:
+    radial-gradient(circle at 12px 12px, #E0D5B2 9px, transparent 9.5px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: -1;
+  filter: drop-shadow(0 12px 24px rgba(8, 16, 30, 0.45));
+}
+
+/* Arched Wedding Invitation Card */
+.arched-stationery {
+  border-radius: 220px 220px 20px 20px;
+}
+
+@media (max-width: 640px) {
+  .arched-stationery {
+    border-radius: 140px 140px 18px 18px;
+  }
+}
+
+/* Polaroid Photograph Card */
+.polaroid-card {
+  background: linear-gradient(180deg, #FCFBF7 0%, #F8F5EB 100%);
+  box-shadow:
+    0 18px 34px -10px rgba(8, 16, 30, 0.6),
+    0 4px 10px -2px rgba(8, 16, 30, 0.35),
+    inset 0 0 0 1px rgba(224, 213, 178, 0.55);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+
+.polaroid-card:hover {
+  box-shadow:
+    0 26px 46px -10px rgba(8, 16, 30, 0.72),
+    0 8px 18px -4px rgba(8, 16, 30, 0.42);
+}
+
+/* Translucent Champagne Washi Tape Strip */
+.washi-tape {
+  background: linear-gradient(
+    90deg,
+    rgba(224, 213, 178, 0.55) 0%,
+    rgba(248, 245, 235, 0.72) 50%,
+    rgba(224, 213, 178, 0.55) 100%
+  );
+  backdrop-filter: blur(1px);
+  box-shadow: 0 2px 5px rgba(17, 33, 56, 0.18);
+}
+
+/* Seamless Watercolor Blending onto Ivory & Champagne Paper */
+.watercolor-multiply {
+  mix-blend-mode: multiply;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Seamless Feathered Blend for Navy-backed Watercolor Florals */
+.navy-floral-feather {
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 52%, black 55%, transparent 96%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 52%, black 55%, transparent 96%);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Realistic Burnt Orange Envelope Texture */
+.burnt-orange-paper {
+  background: linear-gradient(145deg, #CF673C 0%, #C65D32 45%, #A74A25 100%);
+  box-shadow:
+    0 28px 65px -16px rgba(7, 13, 25, 0.72),
+    inset 0 1px 0 rgba(248, 245, 235, 0.25);
+}
+
+/* Realistic Vinyl Grooves */
+.vinyl-disc {
+  background:
+    radial-gradient(circle at center, transparent 34%, rgba(255, 255, 255, 0.05) 35%, transparent 36%),
+    repeating-radial-gradient(
+      circle at center,
+      #101928 0px,
+      #101928 2px,
+      #1C2B42 3px,
+      #121E30 4px
+    );
+  box-shadow:
+    0 18px 40px -10px rgba(7, 13, 25, 0.75),
+    inset 0 0 0 2px rgba(224, 213, 178, 0.22);
+}
+
+.vinyl-sheen {
+  background: conic-gradient(
+    from 25deg,
+    transparent 0deg,
+    rgba(248, 245, 235, 0.14) 24deg,
+    transparent 58deg,
+    transparent 180deg,
+    rgba(224, 213, 178, 0.12) 208deg,
+    transparent 244deg
+  );
+}
+
+/* Primary Rust Stationery Button */
+.btn-rust {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-rust px-6 py-3 font-heading text-base font-semibold tracking-wide text-ivory shadow-md transition-all duration-200 hover:bg-rust-dark hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-champagne focus:ring-offset-2 focus:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-55;
+}
+
+.btn-burnt {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-burnt-orange px-6 py-3 font-heading text-base font-semibold tracking-wide text-ivory shadow-md transition-all duration-200 hover:bg-burnt-orange-dark hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-champagne focus:ring-offset-2 focus:ring-offset-navy disabled:cursor-not-allowed disabled:opacity-55;
+}
+
+.btn-ivory-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-champagne/70 bg-transparent px-5 py-2.5 font-heading text-sm font-semibold tracking-wide text-ivory transition-all duration-200 hover:border-ivory hover:bg-ivory/10 focus:outline-none focus:ring-2 focus:ring-champagne;
+}
+
+/* Reduced-Motion Accessibility Support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
