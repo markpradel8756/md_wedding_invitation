@@ -229,6 +229,7 @@ async function submitRsvp() {
       method: 'POST',
       body: {
         invitationCode: invitation.value.invitation_code,
+        verificationToken: invitation.value.verification_token || null,
         responses,
         personalMessage: personalMessage.value.trim() || null,
         messageAuthorName: messageAuthorName.value.trim() || invitation.value.group.group_name,

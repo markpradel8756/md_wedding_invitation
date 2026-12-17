@@ -17,6 +17,7 @@ const guestDecisionSchema = z.object({
 
 const submitSchema = z.object({
   invitationCode: z.string().trim().min(6).max(40),
+  verificationToken: z.string().trim().min(10).max(512).optional().nullable(),
   responses: z.array(guestDecisionSchema).min(1, 'At least one guest response is required.').max(25),
   personalMessage: z.string().trim().max(2000).optional().nullable(),
   messageAuthorName: z.string().trim().max(120).optional().nullable(),
@@ -39,9 +40,12 @@ export default defineEventHandler(async (event) => {
 
   const normalizedCode = normalizeInvitationCode(parsed.data.invitationCode)
 
-  // Verify signed HttpOnly RSVP session matches this invitation
+  // Verify signed RSVP session from HttpOnly cookie OR signed verificationToken
+  // (Handles SSR personalized links `/invite/[code]` and in-app WebViews where Set-Cookie is not forwarded)
   const sessionCookie = getCookie(event, 'md_rsvp_session')
-  const session = verifyRsvpSession(sessionCookie, event)
+  const session =
+    verifyRsvpSession(sessionCookie, event) ||
+    verifyRsvpSession(parsed.data.verificationToken || undefined, event)
   if (!session || session.invitationCode !== normalizedCode) {
     throw createError({
       statusCode: 403,

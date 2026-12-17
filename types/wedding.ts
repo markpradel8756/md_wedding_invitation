@@ -167,6 +167,7 @@ export interface VerifiedGuestItem {
 export interface VerifiedInvitationPayload {
   invitation_id: string
   invitation_code: string
+  verification_token?: string
   status: InvitationStatus
   already_submitted: boolean
   rsvp_submitted_at: string | null

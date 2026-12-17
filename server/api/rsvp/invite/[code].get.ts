@@ -1,6 +1,10 @@
 import { enforceRateLimit } from '~/server/utils/rateLimit'
 import { buildVerifiedInvitationPayload, logActivity } from '~/server/utils/rsvpHelpers'
-import { normalizeInvitationCode, setRsvpSessionCookie } from '~/server/utils/security'
+import {
+  normalizeInvitationCode,
+  setRsvpSessionCookie,
+  signRsvpSession
+} from '~/server/utils/security'
 import { requireSupabaseAdmin } from '~/server/utils/supabase'
 
 /**
@@ -39,6 +43,8 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const isAdminPreview = query.preview === '1'
 
+  let verificationToken: string | undefined
+
   if (!isAdminPreview) {
     await supabase
       .from('invitations')
@@ -49,6 +55,7 @@ export default defineEventHandler(async (event) => {
       .eq('id', invitation.id)
 
     setRsvpSessionCookie(event, invitation.id, invitation.invitation_code)
+    verificationToken = signRsvpSession(invitation.id, invitation.invitation_code, event)
 
     await logActivity(supabase, event, {
       actorType: 'guest',
@@ -59,5 +66,9 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  return await buildVerifiedInvitationPayload(supabase, invitation.id)
+  const payload = await buildVerifiedInvitationPayload(supabase, invitation.id)
+  return {
+    ...payload,
+    ...(verificationToken ? { verification_token: verificationToken } : {})
+  }
 })

@@ -4,7 +4,8 @@ import { buildVerifiedInvitationPayload, logActivity } from '~/server/utils/rsvp
 import {
   normalizeFullName,
   normalizeInvitationCode,
-  setRsvpSessionCookie
+  setRsvpSessionCookie,
+  signRsvpSession
 } from '~/server/utils/security'
 import { requireSupabaseAdmin } from '~/server/utils/supabase'
 
@@ -79,6 +80,7 @@ export default defineEventHandler(async (event) => {
     .eq('id', invitation.id)
 
   setRsvpSessionCookie(event, invitation.id, invitation.invitation_code)
+  const verificationToken = signRsvpSession(invitation.id, invitation.invitation_code, event)
 
   await logActivity(supabase, event, {
     actorType: 'guest',
@@ -89,5 +91,9 @@ export default defineEventHandler(async (event) => {
     metadata: { via: parsed.data.fullName ? 'name_and_code' : 'code' }
   })
 
-  return await buildVerifiedInvitationPayload(supabase, invitation.id)
+  const payload = await buildVerifiedInvitationPayload(supabase, invitation.id)
+  return {
+    ...payload,
+    verification_token: verificationToken
+  }
 })
