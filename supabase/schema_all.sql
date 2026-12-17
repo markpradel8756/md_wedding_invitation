@@ -33,6 +33,10 @@ create table if not exists public.admin_profiles (
   updated_at timestamptz not null default now()
 );
 
+
+drop trigger if exists trg_admin_profiles_updated_at
+  on public.admin_profiles;
+
 create trigger trg_admin_profiles_updated_at
   before update on public.admin_profiles
   for each row execute function public.set_updated_at();
