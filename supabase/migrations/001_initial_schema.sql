@@ -33,7 +33,7 @@ create table if not exists public.admin_profiles (
   updated_at timestamptz not null default now()
 );
 
-create trigger trg_admin_profiles_updated_at
+create or replace trigger trg_admin_profiles_updated_at
   before update on public.admin_profiles
   for each row execute function public.set_updated_at();
 
@@ -107,7 +107,7 @@ create table if not exists public.wedding_settings (
   updated_at timestamptz not null default now()
 );
 
-create trigger trg_wedding_settings_updated_at
+create or replace trigger trg_wedding_settings_updated_at
   before update on public.wedding_settings
   for each row execute function public.set_updated_at();
 
@@ -131,7 +131,7 @@ create table if not exists public.invitation_groups (
 create index if not exists idx_invitation_groups_name on public.invitation_groups(lower(group_name));
 create index if not exists idx_invitation_groups_created_by on public.invitation_groups(created_by);
 
-create trigger trg_invitation_groups_updated_at
+create or replace trigger trg_invitation_groups_updated_at
   before update on public.invitation_groups
   for each row execute function public.set_updated_at();
 
@@ -155,7 +155,7 @@ create table if not exists public.wedding_roles (
 
 create index if not exists idx_wedding_roles_sort on public.wedding_roles(sort_order asc, name asc);
 
-create trigger trg_wedding_roles_updated_at
+create or replace trigger trg_wedding_roles_updated_at
   before update on public.wedding_roles
   for each row execute function public.set_updated_at();
 
@@ -184,7 +184,7 @@ create table if not exists public.guests (
 create index if not exists idx_guests_group_id on public.guests(group_id, sort_order asc);
 create index if not exists idx_guests_normalized_full_name on public.guests(normalized_full_name);
 
-create trigger trg_guests_updated_at
+create or replace trigger trg_guests_updated_at
   before update on public.guests
   for each row execute function public.set_updated_at();
 
@@ -206,7 +206,7 @@ create table if not exists public.role_assignments (
 create index if not exists idx_role_assignments_role_id on public.role_assignments(role_id);
 create index if not exists idx_role_assignments_status on public.role_assignments(role_status);
 
-create trigger trg_role_assignments_updated_at
+create or replace trigger trg_role_assignments_updated_at
   before update on public.role_assignments
   for each row execute function public.set_updated_at();
 
@@ -232,7 +232,7 @@ create index if not exists idx_invitations_code_upper on public.invitations(uppe
 create index if not exists idx_invitations_status on public.invitations(status);
 create index if not exists idx_invitations_reopened_by on public.invitations(reopened_by);
 
-create trigger trg_invitations_updated_at
+create or replace trigger trg_invitations_updated_at
   before update on public.invitations
   for each row execute function public.set_updated_at();
 
@@ -255,7 +255,7 @@ create index if not exists idx_rsvp_responses_invitation on public.rsvp_response
 create index if not exists idx_rsvp_responses_guest on public.rsvp_responses(guest_id);
 create index if not exists idx_rsvp_responses_attendance on public.rsvp_responses(attendance_status);
 
-create trigger trg_rsvp_responses_updated_at
+create or replace trigger trg_rsvp_responses_updated_at
   before update on public.rsvp_responses
   for each row execute function public.set_updated_at();
 
@@ -300,7 +300,7 @@ create table if not exists public.wedding_events (
 
 create index if not exists idx_wedding_events_type_order on public.wedding_events(event_type, sort_order asc);
 
-create trigger trg_wedding_events_updated_at
+create or replace trigger trg_wedding_events_updated_at
   before update on public.wedding_events
   for each row execute function public.set_updated_at();
 
@@ -324,7 +324,7 @@ create table if not exists public.gallery_images (
 create index if not exists idx_gallery_images_category on public.gallery_images(category, is_published, sort_order asc);
 create index if not exists idx_gallery_images_media_asset on public.gallery_images(media_asset_id);
 
-create trigger trg_gallery_images_updated_at
+create or replace trigger trg_gallery_images_updated_at
   before update on public.gallery_images
   for each row execute function public.set_updated_at();
 

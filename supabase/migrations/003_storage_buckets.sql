@@ -28,44 +28,52 @@ set
   allowed_mime_types = excluded.allowed_mime_types;
 
 -- Public read access for published wedding photos & music
+drop policy if exists "Public read wedding photos" on storage.objects;
 create policy "Public read wedding photos"
   on storage.objects for select
   to public
   using (bucket_id = 'wedding-photos');
 
+drop policy if exists "Public read wedding audio" on storage.objects;
 create policy "Public read wedding audio"
   on storage.objects for select
   to public
   using (bucket_id = 'wedding-audio');
 
 -- Admin-only upload, update, and delete policies
+drop policy if exists "Admins can upload wedding photos" on storage.objects;
 create policy "Admins can upload wedding photos"
   on storage.objects for insert
   to authenticated
   with check (bucket_id = 'wedding-photos' and (select private.is_active_admin()));
 
+drop policy if exists "Admins can update wedding photos" on storage.objects;
 create policy "Admins can update wedding photos"
   on storage.objects for update
   to authenticated
   using (bucket_id = 'wedding-photos' and (select private.is_active_admin()))
   with check (bucket_id = 'wedding-photos' and (select private.is_active_admin()));
 
+drop policy if exists "Admins can delete wedding photos" on storage.objects;
 create policy "Admins can delete wedding photos"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'wedding-photos' and (select private.is_active_admin()));
 
+drop policy if exists "Admins can upload wedding audio" on storage.objects;
 create policy "Admins can upload wedding audio"
   on storage.objects for insert
   to authenticated
   with check (bucket_id = 'wedding-audio' and (select private.is_active_admin()));
 
+drop policy if exists "Admins can update wedding audio" on storage.objects;
 create policy "Admins can update wedding audio"
   on storage.objects for update
   to authenticated
   using (bucket_id = 'wedding-audio' and (select private.is_active_admin()))
   with check (bucket_id = 'wedding-audio' and (select private.is_active_admin()));
 
+drop policy if exists "Admins can delete wedding audio" on storage.objects;
 create policy "Admins can delete wedding audio"
   on storage.objects for delete
   to authenticated
