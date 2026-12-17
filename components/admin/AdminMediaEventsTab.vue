@@ -108,6 +108,66 @@ function onPhotoChange(e: Event) {
   photoFile.value = (e.target as HTMLInputElement).files?.[0] || null
 }
 
+async function uploadDirectToSupabase(params: {
+  file: File
+  assetType: 'couple_photo' | 'gallery_photo' | 'audio'
+  category?: 'hero_polaroid' | 'gallery' | 'love_story'
+  title?: string
+  caption?: string
+  artist?: string
+  rotationDeg?: number
+}) {
+  // 1. Request short-lived signed upload URL (bypasses Vercel's 4.5 MB serverless body limit)
+  const signed = await $fetch<{
+    bucketName: 'wedding-photos' | 'wedding-audio'
+    storagePath: string
+    signedUrl: string
+    mimeType: string
+  }>('/api/admin/upload-url', {
+    method: 'POST',
+    body: {
+      fileName: params.file.name,
+      mimeType: params.file.type || '',
+      sizeBytes: params.file.size,
+      assetType: params.assetType,
+      category: params.category || 'gallery'
+    }
+  })
+
+  // 2. Upload file directly from browser to Supabase Storage
+  const putRes = await fetch(signed.signedUrl, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': signed.mimeType,
+      'x-upsert': 'false'
+    },
+    body: params.file
+  })
+
+  if (!putRes.ok) {
+    const errText = await putRes.text().catch(() => '')
+    throw new Error(errText || `Direct storage upload failed (HTTP ${putRes.status}).`)
+  }
+
+  // 3. Register uploaded asset in PostgreSQL
+  return await $fetch<{ gallery: GalleryImage | null }>('/api/admin/upload-complete', {
+    method: 'POST',
+    body: {
+      bucketName: signed.bucketName,
+      storagePath: signed.storagePath,
+      fileName: params.file.name,
+      mimeType: signed.mimeType,
+      sizeBytes: params.file.size,
+      assetType: params.assetType,
+      title: params.title || '',
+      caption: params.caption || '',
+      artist: params.artist || '',
+      category: params.category || 'gallery',
+      rotationDeg: params.rotationDeg || 0
+    }
+  })
+}
+
 async function uploadPhoto() {
   if (!photoFile.value) {
     errorMsg.value = 'Please choose an image file (JPG, PNG, WEBP).'
@@ -116,17 +176,13 @@ async function uploadPhoto() {
   uploadingPhoto.value = true
   errorMsg.value = null
   try {
-    const fd = new FormData()
-    fd.append('file', photoFile.value)
-    fd.append('assetType', photoCategory.value === 'hero_polaroid' ? 'couple_photo' : 'gallery_photo')
-    fd.append('title', photoTitle.value)
-    fd.append('caption', photoCaption.value)
-    fd.append('category', photoCategory.value)
-    fd.append('rotationDeg', String(photoRotation.value))
-
-    const res = await $fetch<{ gallery: GalleryImage | null }>('/api/admin/upload', {
-      method: 'POST',
-      body: fd
+    const res = await uploadDirectToSupabase({
+      file: photoFile.value,
+      assetType: photoCategory.value === 'hero_polaroid' ? 'couple_photo' : 'gallery_photo',
+      category: photoCategory.value,
+      title: photoTitle.value,
+      caption: photoCaption.value,
+      rotationDeg: photoRotation.value
     })
     if (res.gallery) {
       gallery.value.unshift(res.gallery)
@@ -137,7 +193,7 @@ async function uploadPhoto() {
     showNotice('Photograph uploaded to Supabase Storage and published!')
     emit('changed')
   } catch (err: any) {
-    errorMsg.value = err?.data?.statusMessage || 'Photo upload failed.'
+    errorMsg.value = err?.data?.statusMessage || err?.message || 'Photo upload failed.'
   } finally {
     uploadingPhoto.value = false
   }
@@ -163,30 +219,18 @@ async function uploadAudio() {
   uploadingAudio.value = true
   errorMsg.value = null
   try {
-    const fd = new FormData()
-    fd.append('file', audioFile.value)
-    fd.append('assetType', 'audio')
-    fd.append('title', audioTitle.value || audioFile.value.name)
-
-    await $fetch('/api/admin/upload', {
-      method: 'POST',
-      body: fd
+    await uploadDirectToSupabase({
+      file: audioFile.value,
+      assetType: 'audio',
+      title: audioTitle.value || audioFile.value.name,
+      artist: audioArtist.value || 'Mark & Desiree'
     })
-    if (audioArtist.value) {
-      await $fetch('/api/admin/settings', {
-        method: 'PUT',
-        body: {
-          background_music_title: audioTitle.value || audioFile.value.name,
-          background_music_artist: audioArtist.value
-        }
-      })
-    }
     audioFile.value = null
     await loadData()
     showNotice('Background music uploaded and attached to the vinyl player!')
     emit('changed')
   } catch (err: any) {
-    errorMsg.value = err?.data?.statusMessage || 'Audio upload failed.'
+    errorMsg.value = err?.data?.statusMessage || err?.message || 'Audio upload failed.'
   } finally {
     uploadingAudio.value = false
   }
