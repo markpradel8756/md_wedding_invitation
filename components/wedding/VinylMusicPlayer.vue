@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Music, Pause, Play, Volume2, VolumeX } from 'lucide-vue-next'
+import { useWeddingMusic } from '~/composables/useWeddingMusic'
 
 const props = withDefaults(
   defineProps<{
@@ -19,6 +20,7 @@ const isMuted = ref(false)
 const volume = ref(0.65)
 const audioEl = ref<HTMLAudioElement | null>(null)
 const hasCustomAudio = computed(() => Boolean(props.audioUrl))
+const { registerMusicStarter, unregisterMusicStarter } = useWeddingMusic()
 
 // Gentle built-in romantic harp/music-box Web Audio chord synthesizer fallback
 // when an administrator hasn't uploaded an MP3 file yet. Never autoplays!
@@ -83,12 +85,8 @@ function stopSynth() {
   }
 }
 
-async function togglePlay() {
-  if (isPlaying.value) {
-    pauseMusic()
-    return
-  }
-
+async function startMusic() {
+  if (isPlaying.value) return
   if (hasCustomAudio.value && audioEl.value) {
     try {
       audioEl.value.volume = isMuted.value ? 0 : volume.value
@@ -101,6 +99,14 @@ async function togglePlay() {
     startSynth()
     isPlaying.value = true
   }
+}
+
+async function togglePlay() {
+  if (isPlaying.value) {
+    pauseMusic()
+    return
+  }
+  await startMusic()
 }
 
 function pauseMusic() {
@@ -148,10 +154,12 @@ function handleVisibilityChange() {
 
 onMounted(() => {
   document.addEventListener('visibilitychange', handleVisibilityChange)
+  registerMusicStarter(startMusic)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', handleVisibilityChange)
+  unregisterMusicStarter(startMusic)
   pauseMusic()
   if (audioCtx) {
     audioCtx.close().catch(() => {})

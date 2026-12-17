@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { gsap } from 'gsap'
 import { Sparkles } from 'lucide-vue-next'
+import { useWeddingMusic } from '~/composables/useWeddingMusic'
 
 const props = withDefaults(
   defineProps<{
@@ -38,6 +39,7 @@ const cardEl = ref<HTMLElement | null>(null)
 const pocketShadowEl = ref<HTMLElement | null>(null)
 
 const prefersReducedMotion = ref(false)
+const { startMusicOnUserGesture } = useWeddingMusic()
 let activeTimeline: gsap.core.Timeline | null = null
 let loadTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -80,6 +82,9 @@ onBeforeUnmount(() => {
 function openEnvelope() {
   if (phase.value !== 'envelope') return
   phase.value = 'opening'
+
+  // Start wedding music synchronously inside the user's click gesture
+  startMusicOnUserGesture()
 
   if (prefersReducedMotion.value) {
     finishOpening()
