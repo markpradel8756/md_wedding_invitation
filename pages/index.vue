@@ -52,6 +52,9 @@ async function onRsvpSubmitted(inv: VerifiedInvitationPayload) {
         :polaroids="site.gallery"
       />
 
+      <!-- Formal Wedding Invitation Letter & #TheRightMarkForDesiree -->
+      <WeddingInvitationLetter :settings="settings" />
+
       <!-- Live Wedding Countdown Card -->
       <WeddingCountdown :settings="settings" />
 
@@ -106,6 +109,9 @@ async function onRsvpSubmitted(inv: VerifiedInvitationPayload) {
         </p>
         <p class="mt-1 font-handwriting text-2xl text-burnt-orange-light">
           {{ settings.tagline || 'Together, Forever Begins.' }}
+        </p>
+        <p class="mt-2 font-heading text-xs font-semibold tracking-[0.24em] text-champagne/90">
+          #TheRightMarkForDesiree
         </p>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs text-champagne/65">

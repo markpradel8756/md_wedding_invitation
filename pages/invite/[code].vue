@@ -112,6 +112,9 @@ async function onRsvpSubmitted(updated: VerifiedInvitationPayload) {
           :guest-banner="guestGreeting"
         />
 
+        <!-- Formal Wedding Invitation Letter & #TheRightMarkForDesiree -->
+        <WeddingInvitationLetter :settings="settings" />
+
         <!-- Personalized Entourage Invitation + Vintage Champagne Scalloped Personal Note -->
         <WeddingPersonalMessageCard :invitation="invitation" />
 
@@ -146,6 +149,9 @@ async function onRsvpSubmitted(updated: VerifiedInvitationPayload) {
         </p>
         <p class="mt-1 font-heading text-xs uppercase tracking-[0.32em] text-champagne">
           {{ settings.wedding_day_label }} • {{ formatWeddingDate(settings.wedding_date) }}
+        </p>
+        <p class="mt-1.5 font-heading text-xs font-semibold tracking-[0.24em] text-burnt-orange-light">
+          #TheRightMarkForDesiree
         </p>
         <div class="mt-5 flex items-center justify-center gap-3 text-xs text-champagne/65">
           <span class="inline-flex items-center gap-1">
