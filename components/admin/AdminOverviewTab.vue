@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {
   Activity,
+  Eye,
+  EyeOff,
   MessageSquareHeart,
   ShieldPlus
 } from 'lucide-vue-next'
@@ -45,6 +47,7 @@ const newAdmin = reactive({
 const adminNotice = ref<string | null>(null)
 const adminError = ref<string | null>(null)
 const creatingAdmin = ref(false)
+const showNewAdminPassword = ref(false)
 
 async function addAdministrator() {
   adminNotice.value = null
@@ -226,14 +229,26 @@ function formatDate(iso: string) {
           required
           class="rounded-xl border border-champagne-dark bg-ivory-cream px-3 py-2 text-xs text-navy"
         />
-        <input
-          v-model="newAdmin.password"
-          type="password"
-          minlength="10"
-          placeholder="Password (10+ chars)"
-          required
-          class="rounded-xl border border-champagne-dark bg-ivory-cream px-3 py-2 text-xs text-navy"
-        />
+        <div class="relative">
+          <input
+            v-model="newAdmin.password"
+            :type="showNewAdminPassword ? 'text' : 'password'"
+            minlength="10"
+            placeholder="Password (10+ chars)"
+            required
+            class="w-full rounded-xl border border-champagne-dark bg-ivory-cream py-2 pl-3 pr-9 text-xs text-navy"
+          />
+          <button
+            type="button"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-navy/60 transition hover:text-rust focus:outline-none"
+            :aria-label="showNewAdminPassword ? 'Hide password' : 'Show password'"
+            :aria-pressed="showNewAdminPassword"
+            @click="showNewAdminPassword = !showNewAdminPassword"
+          >
+            <EyeOff v-if="showNewAdminPassword" class="h-3.5 w-3.5" />
+            <Eye v-else class="h-3.5 w-3.5" />
+          </button>
+        </div>
         <button type="submit" class="btn-rust py-2 text-xs" :disabled="creatingAdmin">
           {{ creatingAdmin ? 'Adding...' : 'Add Admin' }}
         </button>

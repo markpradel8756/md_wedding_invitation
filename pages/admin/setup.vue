@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, CheckCircle2, KeyRound, Lock, ShieldCheck, UserPlus } from 'lucide-vue-next'
+import { AlertCircle, Eye, EyeOff, KeyRound, ShieldCheck, UserPlus } from 'lucide-vue-next'
 
 useHead({ title: 'Initial Admin Setup | Mark & Desiree Wedding' })
 
@@ -13,6 +13,8 @@ const fullName = ref('')
 const email = ref('')
 const password = ref('')
 const setupSecret = ref('')
+const showPassword = ref(false)
+const showSetupSecret = ref(false)
 const errorMsg = ref<string | null>(null)
 const isSubmitting = ref(false)
 
@@ -128,14 +130,26 @@ async function handleSetup() {
           <label for="setup-password" class="block font-heading text-xs font-bold uppercase tracking-wider text-navy">
             Password (minimum 10 characters)
           </label>
-          <input
-            id="setup-password"
-            v-model="password"
-            type="password"
-            minlength="10"
-            required
-            class="mt-1 w-full rounded-xl border border-champagne-dark bg-ivory-cream px-4 py-2.5 text-sm text-navy focus:border-burnt-orange focus:outline-none"
-          />
+          <div class="relative mt-1">
+            <input
+              id="setup-password"
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              minlength="10"
+              required
+              class="w-full rounded-xl border border-champagne-dark bg-ivory-cream py-2.5 pl-4 pr-11 text-sm text-navy focus:border-burnt-orange focus:outline-none"
+            />
+            <button
+              type="button"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-navy/60 transition hover:text-rust focus:outline-none"
+              :aria-label="showPassword ? 'Hide password' : 'Show password'"
+              :aria-pressed="showPassword"
+              @click="showPassword = !showPassword"
+            >
+              <EyeOff v-if="showPassword" class="h-4 w-4" />
+              <Eye v-else class="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div>
@@ -143,14 +157,26 @@ async function handleSetup() {
             <KeyRound class="h-3.5 w-3.5 text-rust" />
             <span>Server Setup Secret (ADMIN_SETUP_SECRET)</span>
           </label>
-          <input
-            id="setup-secret"
-            v-model="setupSecret"
-            type="password"
-            required
-            placeholder="Matches ADMIN_SETUP_SECRET in .env"
-            class="mt-1 w-full rounded-xl border border-champagne-dark bg-ivory-cream px-4 py-2.5 text-sm text-navy focus:border-burnt-orange focus:outline-none"
-          />
+          <div class="relative mt-1">
+            <input
+              id="setup-secret"
+              v-model="setupSecret"
+              :type="showSetupSecret ? 'text' : 'password'"
+              required
+              placeholder="Matches ADMIN_SETUP_SECRET in .env"
+              class="w-full rounded-xl border border-champagne-dark bg-ivory-cream py-2.5 pl-4 pr-11 text-sm text-navy focus:border-burnt-orange focus:outline-none"
+            />
+            <button
+              type="button"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-navy/60 transition hover:text-rust focus:outline-none"
+              :aria-label="showSetupSecret ? 'Hide setup secret' : 'Show setup secret'"
+              :aria-pressed="showSetupSecret"
+              @click="showSetupSecret = !showSetupSecret"
+            >
+              <EyeOff v-if="showSetupSecret" class="h-4 w-4" />
+              <Eye v-else class="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div

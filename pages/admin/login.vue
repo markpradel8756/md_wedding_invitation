@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, ArrowLeft, Lock, LogIn, ShieldCheck } from 'lucide-vue-next'
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, LogIn, ShieldCheck } from 'lucide-vue-next'
 
 useHead({ title: 'Admin Sign In | Mark & Desiree Wedding' })
 
@@ -11,6 +11,7 @@ const { data: status, refresh } = await useFetch<{
 
 const email = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const errorMsg = ref<string | null>(null)
 const isLoading = ref(false)
 
@@ -113,14 +114,26 @@ async function handleLogin() {
           <label for="login-password" class="block font-heading text-xs font-bold uppercase tracking-wider text-navy">
             Password
           </label>
-          <input
-            id="login-password"
-            v-model="password"
-            type="password"
-            autocomplete="current-password"
-            required
-            class="mt-1 w-full rounded-xl border border-champagne-dark bg-ivory-cream px-4 py-2.5 text-sm text-navy focus:border-burnt-orange focus:outline-none"
-          />
+          <div class="relative mt-1">
+            <input
+              id="login-password"
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              required
+              class="w-full rounded-xl border border-champagne-dark bg-ivory-cream py-2.5 pl-4 pr-11 text-sm text-navy focus:border-burnt-orange focus:outline-none"
+            />
+            <button
+              type="button"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-navy/60 transition hover:text-rust focus:outline-none"
+              :aria-label="showPassword ? 'Hide password' : 'Show password'"
+              :aria-pressed="showPassword"
+              @click="showPassword = !showPassword"
+            >
+              <EyeOff v-if="showPassword" class="h-4 w-4" />
+              <Eye v-else class="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div
