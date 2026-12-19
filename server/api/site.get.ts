@@ -74,7 +74,19 @@ export default defineEventHandler(async (event): Promise<PublicSitePayload> => {
   const hasHeroPolaroids = dbGallery.some((img: any) => img.category === 'hero_polaroid')
   const gallery = hasHeroPolaroids ? dbGallery : [...DEFAULT_HERO_POLAROIDS, ...dbGallery]
 
-  const entourage: PublicEntourageEntry[] = (entourageRes.data || [])
+  const manualEntourage: PublicEntourageEntry[] = (settings.entourage_list || [])
+    .filter((item) => item?.name?.trim() && item?.role?.trim())
+    .map((item, idx) => ({
+      guest_name: item.name.trim(),
+      role_name: item.role.trim(),
+      role_slug: item.role
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-'),
+      sort_order: idx
+    }))
+
+  const legacyEntourage: PublicEntourageEntry[] = (entourageRes.data || [])
     .map((item: any) => {
       const guest = Array.isArray(item.guests) ? item.guests[0] : item.guests
       const role = Array.isArray(item.wedding_roles) ? item.wedding_roles[0] : item.wedding_roles
@@ -88,6 +100,9 @@ export default defineEventHandler(async (event): Promise<PublicSitePayload> => {
     })
     .filter((entry): entry is PublicEntourageEntry => entry !== null)
     .sort((a, b) => a.sort_order - b.sort_order || a.guest_name.localeCompare(b.guest_name))
+
+  const entourage: PublicEntourageEntry[] =
+    manualEntourage.length > 0 ? manualEntourage : legacyEntourage
 
   return {
     configured: fullyConfigured,

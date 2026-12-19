@@ -1,36 +1,59 @@
 <script setup lang="ts">
-import { Plus, Save, Trash2 } from 'lucide-vue-next'
-import type { WeddingRole, WeddingSettings } from '~/types/wedding'
+import { ArrowDown, ArrowUp, Plus, Save, Trash2, Users } from 'lucide-vue-next'
+import type { WeddingSettings } from '~/types/wedding'
 
 const emit = defineEmits<{
   (e: 'saved'): void
 }>()
 
 const settings = ref<WeddingSettings | null>(null)
-const roles = ref<WeddingRole[]>([])
 const loading = ref(true)
 const saving = ref(false)
+const savingEntourage = ref(false)
 const statusMsg = ref<string | null>(null)
 const errorMsg = ref<string | null>(null)
 
-const newRole = reactive({
+const newEntourageMember = reactive({
   name: '',
-  is_entourage: true,
-  show_personal_message: true,
-  invitation_heading: 'A Special Role For You',
-  invitation_message: '',
-  role_question: ''
+  role: ''
 })
+
+const suggestedRoles = [
+  "Parents of the Bride",
+  "Parents of the Groom",
+  "Groom's Witness",
+  "Bride's Witness",
+  'Wedding Coordinator',
+  'Director of the Feast',
+  'Assistant Director of the Feast',
+  'Food Director',
+  'Chairman',
+  'Officiating Minister',
+  'Speaker',
+  'Program Director / Host',
+  'Maid of Honor',
+  'Best Man',
+  'Bridesmaid',
+  'Groomsman',
+  'Ring Bearer',
+  'Bible Bearer',
+  'Flower Girl',
+  'Usher',
+  'Usherette',
+  'Principal Sponsor',
+  'Secondary Sponsor'
+]
 
 async function loadAll() {
   loading.value = true
   try {
-    const [settingsRes, rolesRes] = await Promise.all([
-      $fetch<{ settings: WeddingSettings }>('/api/admin/settings'),
-      $fetch<{ roles: WeddingRole[] }>('/api/admin/roles')
-    ])
-    settings.value = settingsRes.settings
-    roles.value = rolesRes.roles
+    const settingsRes = await $fetch<{ settings: WeddingSettings }>('/api/admin/settings')
+    settings.value = {
+      ...settingsRes.settings,
+      entourage_list: Array.isArray(settingsRes.settings.entourage_list)
+        ? settingsRes.settings.entourage_list
+        : []
+    }
   } finally {
     loading.value = false
   }
@@ -68,6 +91,9 @@ async function saveSettings() {
         dress_code: settings.value.dress_code,
         love_story: settings.value.love_story,
         faqs: settings.value.faqs,
+        entourage_list: settings.value.entourage_list
+          .map((m) => ({ name: m.name.trim(), role: m.role.trim() }))
+          .filter((m) => m.name && m.role),
         section_visibility: settings.value.section_visibility
       }
     })
@@ -81,34 +107,53 @@ async function saveSettings() {
   }
 }
 
-async function saveRole(role: WeddingRole) {
-  await $fetch(`/api/admin/roles/${role.id}`, {
-    method: 'PUT',
-    body: {
-      name: role.name,
-      is_entourage: role.is_entourage,
-      show_personal_message: role.show_personal_message,
-      invitation_heading: role.invitation_heading,
-      invitation_message: role.invitation_message,
-      role_question: role.role_question
-    }
-  })
-  statusMsg.value = `Updated role "${role.name}".`
-  emit('saved')
+function addEntourageMember() {
+  if (!settings.value) return
+  const name = newEntourageMember.name.trim()
+  const role = newEntourageMember.role.trim()
+  if (!name || !role) {
+    errorMsg.value = 'Please enter both the person’s name and their role.'
+    return
+  }
+  errorMsg.value = null
+  settings.value.entourage_list.push({ name, role })
+  newEntourageMember.name = ''
 }
 
-async function createCustomRole() {
-  if (!newRole.name.trim()) return
-  const res = await $fetch<{ role: WeddingRole }>('/api/admin/roles', {
-    method: 'POST',
-    body: { ...newRole }
-  })
-  roles.value.push(res.role)
-  newRole.name = ''
-  newRole.invitation_message = ''
-  newRole.role_question = ''
-  statusMsg.value = `Added new role "${res.role.name}".`
-  emit('saved')
+function moveEntourageMember(index: number, direction: -1 | 1) {
+  if (!settings.value) return
+  const list = settings.value.entourage_list
+  const target = index + direction
+  if (target < 0 || target >= list.length) return
+  const [moved] = list.splice(index, 1)
+  list.splice(target, 0, moved)
+}
+
+function removeEntourageMember(index: number) {
+  settings.value?.entourage_list.splice(index, 1)
+}
+
+async function saveEntourageOnly() {
+  if (!settings.value) return
+  savingEntourage.value = true
+  statusMsg.value = null
+  errorMsg.value = null
+  try {
+    const cleaned = settings.value.entourage_list
+      .map((m) => ({ name: m.name.trim(), role: m.role.trim() }))
+      .filter((m) => m.name && m.role)
+    const res = await $fetch<{ settings: WeddingSettings }>('/api/admin/settings', {
+      method: 'PUT',
+      body: { entourage_list: cleaned }
+    })
+    settings.value = res.settings
+    statusMsg.value = `Saved ${cleaned.length} wedding entourage entry(ies) and published to the invitation.`
+    emit('saved')
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || 'Failed to save wedding entourage.'
+  } finally {
+    savingEntourage.value = false
+  }
 }
 
 function addLoveStoryChapter() {
@@ -374,54 +419,125 @@ onMounted(loadAll)
       </div>
     </form>
 
-    <!-- 5. Wedding Roles Manager -->
+    <!-- 5. Wedding Entourage Manager (Manual Name + Role Assignment) -->
     <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
-      <h2 class="font-heading text-xl font-semibold text-navy">Wedding Roles &amp; Entourage Templates</h2>
-      <p class="mt-1 font-body text-xs text-navy/70">
-        Customize personalized messages and role questions for each wedding role.
-      </p>
-
-      <div class="mt-4 space-y-3">
-        <div
-          v-for="role in roles"
-          :key="role.id"
-          class="rounded-xl border border-champagne bg-ivory-cream p-4"
-        >
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <input v-model="role.name" type="text" class="rounded-lg border border-champagne-dark bg-ivory px-3 py-1.5 text-xs font-semibold text-navy" />
-            <input v-model="role.invitation_heading" type="text" placeholder="Card Heading" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy" />
-            <input v-model="role.role_question" type="text" placeholder="Role Question" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy" />
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <Users class="h-5 w-5 text-burnt-orange" />
+            <h2 class="font-heading text-xl font-semibold text-navy">Wedding Entourage &amp; Roles</h2>
           </div>
-          <textarea v-model="role.invitation_message" rows="2" placeholder="Personalized role message" class="mt-2 w-full rounded-lg border border-champagne bg-ivory p-2 text-xs text-navy" />
-          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex gap-4 text-xs text-navy">
-              <label class="inline-flex items-center gap-1.5">
-                <input v-model="role.is_entourage" type="checkbox" class="accent-rust" />
-                Entourage Role (Accept/Decline toggle)
-              </label>
-              <label class="inline-flex items-center gap-1.5">
-                <input v-model="role.show_personal_message" type="checkbox" class="accent-rust" />
-                Show Champagne Personal Note
-              </label>
-            </div>
-            <button type="button" class="rounded-full bg-navy px-3.5 py-1 text-xs font-semibold text-ivory hover:bg-rust" @click="saveRole(role)">
-              Save Role
+          <p class="mt-1 font-body text-xs text-navy/70">
+            Add each person’s name and assign their exact wedding role. People sharing the same role are automatically grouped together on the public Wedding Entourage section.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="btn-rust py-2 text-xs"
+          :disabled="savingEntourage"
+          @click="saveEntourageOnly"
+        >
+          <Save class="h-3.5 w-3.5" />
+          <span>{{ savingEntourage ? 'Saving...' : 'Save Entourage List' }}</span>
+        </button>
+      </div>
+
+      <!-- Quick Add Person + Role Row -->
+      <div class="mt-5 rounded-xl border border-dashed border-champagne-dark bg-champagne/20 p-4">
+        <p class="font-heading text-xs font-bold uppercase tracking-wider text-rust">
+          Add Entourage Member
+        </p>
+        <div class="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+          <input
+            v-model="newEntourageMember.name"
+            type="text"
+            placeholder="Person’s Name (e.g., Mr. Eugenio Cortez)"
+            class="rounded-lg border border-champagne-dark bg-ivory px-3 py-2 text-xs text-navy sm:col-span-5"
+            @keydown.enter.prevent="addEntourageMember"
+          />
+          <input
+            v-model="newEntourageMember.role"
+            type="text"
+            list="entourage-role-suggestions"
+            placeholder="Wedding Role (e.g., Parents of the Bride)"
+            class="rounded-lg border border-champagne-dark bg-ivory px-3 py-2 text-xs text-navy sm:col-span-5"
+            @keydown.enter.prevent="addEntourageMember"
+          />
+          <button
+            type="button"
+            class="btn-rust py-2 text-xs sm:col-span-2"
+            @click="addEntourageMember"
+          >
+            <Plus class="h-3.5 w-3.5" />
+            <span>Add</span>
+          </button>
+        </div>
+        <datalist id="entourage-role-suggestions">
+          <option v-for="r in suggestedRoles" :key="r" :value="r" />
+        </datalist>
+        <p class="mt-2 font-body text-[11px] text-navy/65">
+          Tip: Keep the role typed in to quickly add multiple people under the same role (e.g., all Bridesmaids or Groomsmen), then click <strong>Save Entourage List</strong>.
+        </p>
+      </div>
+
+      <!-- Current Entourage Entries -->
+      <div v-if="settings.entourage_list.length > 0" class="mt-5 space-y-2.5">
+        <div
+          v-for="(member, idx) in settings.entourage_list"
+          :key="idx"
+          class="flex flex-col gap-2 rounded-xl border border-champagne bg-ivory-cream p-3 sm:flex-row sm:items-center"
+        >
+          <span class="w-6 shrink-0 text-center font-mono text-[11px] text-navy/50">
+            {{ idx + 1 }}
+          </span>
+          <input
+            v-model="member.name"
+            type="text"
+            placeholder="Person’s Name"
+            class="flex-1 rounded-lg border border-champagne-dark bg-ivory px-3 py-1.5 text-xs font-semibold text-navy"
+          />
+          <input
+            v-model="member.role"
+            type="text"
+            list="entourage-role-suggestions"
+            placeholder="Role"
+            class="flex-1 rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-rust"
+          />
+          <div class="flex shrink-0 items-center justify-end gap-1">
+            <button
+              type="button"
+              class="rounded-lg border border-champagne bg-ivory p-1.5 text-navy/70 hover:border-navy hover:text-navy disabled:opacity-35"
+              :disabled="idx === 0"
+              title="Move up"
+              @click="moveEntourageMember(idx, -1)"
+            >
+              <ArrowUp class="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              class="rounded-lg border border-champagne bg-ivory p-1.5 text-navy/70 hover:border-navy hover:text-navy disabled:opacity-35"
+              :disabled="idx === settings.entourage_list.length - 1"
+              title="Move down"
+              @click="moveEntourageMember(idx, 1)"
+            >
+              <ArrowDown class="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              class="rounded-lg border border-rust/35 bg-ivory p-1.5 text-rust hover:bg-rust hover:text-ivory"
+              title="Remove entry"
+              @click="removeEntourageMember(idx)"
+            >
+              <Trash2 class="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Add Custom Role -->
-      <div class="mt-6 rounded-xl border border-dashed border-champagne-dark bg-champagne/20 p-4">
-        <p class="font-heading text-xs font-bold uppercase tracking-wider text-rust">Create Additional Custom Role</p>
-        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <input v-model="newRole.name" type="text" placeholder="Role Name (e.g., Candle Sponsor)" class="rounded-lg border border-champagne-dark bg-ivory px-3 py-1.5 text-xs text-navy" />
-          <input v-model="newRole.role_question" type="text" placeholder="Question (e.g., Will you light our candle?)" class="rounded-lg border border-champagne-dark bg-ivory px-3 py-1.5 text-xs text-navy" />
-          <button type="button" class="btn-rust py-1.5 text-xs" @click="createCustomRole">
-            <Plus class="h-3.5 w-3.5" /> Add Role
-          </button>
-        </div>
-      </div>
+      <p v-else class="mt-5 rounded-xl border border-champagne/70 bg-ivory-cream py-6 text-center font-body text-xs italic text-navy/65">
+        No entourage members added yet. Use the form above to add names and roles.
+      </p>
     </div>
   </div>
 </template>

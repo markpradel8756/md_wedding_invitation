@@ -39,6 +39,7 @@ export function useWeddingSite() {
         },
         love_story: [],
         faqs: [],
+        entourage_list: [],
         section_visibility: {
           love_story: true,
           gallery: true,

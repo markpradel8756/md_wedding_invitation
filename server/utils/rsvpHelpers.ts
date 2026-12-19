@@ -38,7 +38,8 @@ export async function fetchWeddingSettings(supabase: SupabaseClient): Promise<We
       ...(data.section_visibility || {})
     },
     love_story: Array.isArray(data.love_story) ? data.love_story : DEFAULT_WEDDING_SETTINGS.love_story,
-    faqs: Array.isArray(data.faqs) ? data.faqs : DEFAULT_WEDDING_SETTINGS.faqs
+    faqs: Array.isArray(data.faqs) ? data.faqs : DEFAULT_WEDDING_SETTINGS.faqs,
+    entourage_list: Array.isArray(data.entourage_list) ? data.entourage_list : []
   }
 }
 

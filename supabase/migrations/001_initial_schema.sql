@@ -89,6 +89,7 @@ create table if not exists public.wedding_settings (
   dress_code jsonb not null default '{}'::jsonb,
   love_story jsonb not null default '[]'::jsonb,
   faqs jsonb not null default '[]'::jsonb,
+  entourage_list jsonb not null default '[]'::jsonb,
   section_visibility jsonb not null default '{
     "love_story": true,
     "gallery": true,

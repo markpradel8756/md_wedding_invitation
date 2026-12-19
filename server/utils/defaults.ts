@@ -119,6 +119,7 @@ export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
       answer: 'We kindly encourage formal or semi-formal attire inspired by our wedding colors: Navy Blue, Burnt Orange, Rust, and Champagne. Please reserve Ivory and White for the bride.'
     }
   ],
+  entourage_list: [],
   section_visibility: {
     love_story: true,
     gallery: true,

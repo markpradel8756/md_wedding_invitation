@@ -56,6 +56,15 @@ const settingsSchema = z.object({
     )
     .max(30)
     .optional(),
+  entourage_list: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, 'Person name is required.').max(140),
+        role: z.string().trim().min(1, 'Role is required.').max(100)
+      })
+    )
+    .max(150)
+    .optional(),
   section_visibility: z.record(z.boolean()).optional()
 })
 

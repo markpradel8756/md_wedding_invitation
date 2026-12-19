@@ -25,6 +25,11 @@ export interface FaqItem {
   answer: string
 }
 
+export interface EntourageMemberItem {
+  name: string
+  role: string
+}
+
 export interface SectionVisibility {
   love_story: boolean
   gallery: boolean
@@ -68,6 +73,7 @@ export interface WeddingSettings {
   dress_code: DressCodeConfig
   love_story: LoveStoryItem[]
   faqs: FaqItem[]
+  entourage_list: EntourageMemberItem[]
   section_visibility: SectionVisibility
   updated_at?: string
 }

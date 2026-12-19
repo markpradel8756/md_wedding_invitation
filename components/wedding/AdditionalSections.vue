@@ -431,9 +431,9 @@ function formatMessageDate(iso: string) {
             </div>
 
             <div v-else class="mx-auto mt-4 max-w-lg rounded-xl border border-champagne bg-ivory-warm/70 px-6 py-6">
-              <p class="font-handwriting text-2xl text-rust">Confirmed Entourage Coming Soon</p>
+              <p class="font-handwriting text-2xl text-rust">Wedding Entourage Coming Soon</p>
               <p class="mt-1 font-body text-sm text-navy/75">
-                Invited entourage members will appear here once they confirm their special wedding roles through their personalized invitations.
+                Our wedding entourage and roles will be shared here once published.
               </p>
             </div>
           </div>
