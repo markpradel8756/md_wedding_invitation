@@ -42,10 +42,10 @@ const swatches = [
 
         <div class="relative z-10">
           <p class="font-heading text-xs font-semibold uppercase tracking-[0.34em] text-rust">
-            Our Motif &amp; Inspiration
+            Wedding Color Palette
           </p>
           <h2 class="mt-2 font-heading text-3xl font-semibold text-navy sm:text-5xl">
-            Wedding Color Palette
+            Attire &amp; Dress Code
           </h2>
           <p class="mt-2 font-handwriting text-2xl text-rust sm:text-3xl">
             We would love to see you dressed in hues of our special day

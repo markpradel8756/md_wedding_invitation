@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Calendar, Heart, MapPin } from 'lucide-vue-next'
+import { Heart } from 'lucide-vue-next'
 import type { GalleryImage, WeddingSettings } from '~/types/wedding'
 import { formatWeddingDate } from '~/composables/useWeddingSite'
 
@@ -50,19 +50,6 @@ const displayPolaroids = computed(() => {
 })
 
 const formattedDate = computed(() => formatWeddingDate(props.settings.wedding_date))
-const otherDetailsLabel = computed(() => {
-  if (props.settings.ceremony_venue_tba && props.settings.wedding_time_tba) {
-    return 'Other Details: TBA'
-  }
-  const bits: string[] = []
-  if (!props.settings.wedding_time_tba && props.settings.wedding_time) {
-    bits.push(props.settings.wedding_time.slice(0, 5))
-  }
-  if (!props.settings.ceremony_venue_tba && props.settings.ceremony_venue) {
-    bits.push(props.settings.ceremony_venue)
-  }
-  return bits.length > 0 ? bits.join(' • ') : 'Other Details: TBA'
-})
 </script>
 
 <template>
@@ -107,6 +94,9 @@ const otherDetailsLabel = computed(() => {
           We joyfully invite you to celebrate the beginning of our forever
         </p>
       </header>
+
+      <WeddingInvitationLetter :settings="settings" />
+      <slot name="note" />
 
       <!-- Living Scrapbook Composition Grid -->
       <div class="mt-12 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
@@ -245,31 +235,12 @@ const otherDetailsLabel = computed(() => {
                 </p>
               </div>
 
-              <div class="mt-5 space-y-1.5 text-sm text-navy/85">
-                <p class="inline-flex items-center justify-center gap-1.5 font-heading font-semibold uppercase tracking-[0.16em] text-navy">
-                  <Calendar class="h-4 w-4 text-burnt-orange" />
-                  <span>{{ otherDetailsLabel }}</span>
-                </p>
-                <p
-                  v-if="settings.ceremony_venue_tba"
-                  class="flex items-center justify-center gap-1 font-body text-xs italic text-navy/70"
-                >
-                  <MapPin class="h-3.5 w-3.5 text-rust" />
-                  <span>Ceremony &amp; Reception Venue: To Be Announced</span>
-                </p>
-              </div>
-
               <!-- Quick Action CTA to RSVP -->
               <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-                <a href="#rsvp" class="btn-rust">
+                <a v-if="settings.section_visibility.rsvp" href="#rsvp" class="btn-rust">
                   Confirm Attendance
                 </a>
-                <a
-                  href="#countdown"
-                  class="inline-flex items-center justify-center rounded-full border border-navy/25 bg-ivory/70 px-5 py-3 font-heading text-sm font-semibold tracking-wide text-navy transition hover:border-rust hover:text-rust"
-                >
-                  View Details
-                </a>
+                <slot name="scrapbook" />
               </div>
             </div>
           </div>

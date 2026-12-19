@@ -11,17 +11,13 @@ const mobileOpen = ref(false)
 
 const navLinks = computed(() => {
   const items: Array<{ label: string; href: string }> = [
-    { label: 'Invitation', href: '#invitation' },
-    { label: 'Countdown', href: '#countdown' },
-    { label: 'Palette', href: '#color-palette' }
+    { label: 'Invitation', href: '#invitation' }
   ]
-  if (props.visibility.love_story) items.push({ label: 'Story', href: '#love-story' })
-  if (props.visibility.ceremony_details || props.visibility.reception_details) {
-    items.push({ label: 'Details', href: '#details' })
-  }
-  if (props.visibility.gallery) items.push({ label: 'Gallery', href: '#gallery' })
-  if (props.visibility.faqs) items.push({ label: 'FAQs', href: '#faqs' })
-  if (props.visibility.rsvp) items.push({ label: 'RSVP', href: '#rsvp' })
+  const vis = props.visibility
+  if (vis.entourage) items.push({ label: 'Entourage', href: '#entourage' })
+  if (vis.ceremony_details || vis.reception_details) items.push({ label: 'Venues', href: '#details' })
+  if (vis.dress_code) items.push({ label: 'Attire', href: '#color-palette' })
+  if (vis.rsvp) items.push({ label: 'RSVP', href: '#rsvp' })
   return items
 })
 </script>
@@ -41,21 +37,15 @@ const navLinks = computed(() => {
       </a>
 
       <!-- Desktop Links -->
-      <div class="hidden items-center gap-6 md:flex">
+      <div class="hidden items-center gap-6 lg:flex">
         <a
           v-for="link in navLinks"
           :key="link.href"
           :href="link.href"
-          class="font-heading text-sm font-medium uppercase tracking-[0.18em] text-ivory/85 transition hover:text-champagne"
+          class="font-heading text-sm font-medium uppercase tracking-[0.18em] transition"
+          :class="link.href === '#rsvp' ? 'rounded-full bg-burnt-orange px-4 py-1.5 text-ivory hover:bg-rust' : 'text-ivory/85 hover:text-champagne'"
         >
           {{ link.label }}
-        </a>
-
-        <a
-          href="#rsvp"
-          class="rounded-full bg-burnt-orange px-4 py-1.5 font-heading text-xs font-semibold uppercase tracking-[0.2em] text-ivory transition hover:bg-rust"
-        >
-          RSVP
         </a>
 
         <NuxtLink
@@ -71,7 +61,7 @@ const navLinks = computed(() => {
       <!-- Mobile Menu Toggle -->
       <button
         type="button"
-        class="flex h-10 w-10 items-center justify-center rounded-full border border-champagne/35 text-champagne md:hidden"
+        class="flex h-10 w-10 items-center justify-center rounded-full border border-champagne/35 text-champagne lg:hidden"
         :aria-label="mobileOpen ? 'Close menu' : 'Open menu'"
         @click="mobileOpen = !mobileOpen"
       >
@@ -83,7 +73,7 @@ const navLinks = computed(() => {
     <!-- Mobile Dropdown -->
     <div
       v-if="mobileOpen"
-      class="border-t border-champagne/20 bg-navy-deep px-6 py-4 md:hidden"
+      class="border-t border-champagne/20 bg-navy-deep px-6 py-4 lg:hidden"
     >
       <div class="flex flex-col gap-3">
         <a

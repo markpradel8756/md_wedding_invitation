@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { Heart, Lock } from 'lucide-vue-next'
-import type { VerifiedInvitationPayload } from '~/types/wedding'
 import { formatWeddingDate, useWeddingSite } from '~/composables/useWeddingSite'
 
 const { data: site, refresh: refreshSite } = await useWeddingSite()
 
 const settings = computed(() => site.value.settings)
-const verifiedInvitation = ref<VerifiedInvitationPayload | null>(null)
-const hasOpenedEnvelope = ref(false)
 
 useHead(() => ({
   title: settings.value.website_title || 'Mark & Desiree Wedding',
@@ -18,15 +15,6 @@ useHead(() => ({
     }
   ]
 }))
-
-function onInvitationVerified(inv: VerifiedInvitationPayload) {
-  verifiedInvitation.value = inv
-}
-
-async function onRsvpSubmitted(inv: VerifiedInvitationPayload) {
-  verifiedInvitation.value = inv
-  await refreshSite()
-}
 </script>
 
 <template>
@@ -36,7 +24,6 @@ async function onRsvpSubmitted(inv: VerifiedInvitationPayload) {
       :partner-one="settings.partner_one_name"
       :partner-two="settings.partner_two_name"
       :wedding-date-label="formatWeddingDate(settings.wedding_date)"
-      @opened="hasOpenedEnvelope = true"
     />
 
     <!-- Sticky Scrapbook Navigation -->
@@ -45,50 +32,7 @@ async function onRsvpSubmitted(inv: VerifiedInvitationPayload) {
       :couple-label="`${settings.partner_one_name} & ${settings.partner_two_name}`"
     />
 
-    <main>
-      <!-- Main Scrapbook Hero Composition -->
-      <WeddingScrapbookHero
-        :settings="settings"
-        :polaroids="site.gallery"
-      />
-
-      <!-- Formal Wedding Invitation Letter & #TheRightMarkForDesiree -->
-      <WeddingInvitationLetter :settings="settings" />
-
-      <!-- Live Wedding Countdown Card -->
-      <WeddingCountdown :settings="settings" />
-
-      <!-- Personalized Entourage & Champagne Scalloped Personal Message (when verified as entourage) -->
-      <WeddingPersonalMessageCard
-        v-if="verifiedInvitation"
-        :invitation="verifiedInvitation"
-      />
-
-      <!-- Wedding Color Palette & Attire Guide -->
-      <WeddingColorPaletteSection
-        :dress-code="settings.dress_code"
-        :show-dress-code="settings.section_visibility.dress_code"
-      />
-
-      <!-- Configurable Wedding Sections (Love Story, Ceremony, Reception, Program, Maps, Entourage, Gallery, FAQs, Wishes) -->
-      <WeddingAdditionalSections
-        :settings="settings"
-        :events="site.events"
-        :gallery="site.gallery"
-        :messages="site.messages"
-        :entourage="site.entourage"
-      />
-
-      <!-- Interactive Guest RSVP System -->
-      <WeddingRsvpSection
-        v-if="settings.section_visibility.rsvp"
-        :configured="site.configured"
-        :rsvp-enabled="settings.rsvp_enabled"
-        :rsvp-deadline="settings.rsvp_deadline"
-        @verified="onInvitationVerified"
-        @submitted="onRsvpSubmitted"
-      />
-    </main>
+    <WeddingInvitationContent :site="site" @submitted="refreshSite()" />
 
     <!-- Romantic Vintage Scrapbook Footer -->
     <footer class="relative overflow-hidden border-t border-champagne/20 bg-navy-deep/80 py-14 text-center">

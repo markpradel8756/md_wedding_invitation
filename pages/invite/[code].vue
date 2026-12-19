@@ -105,43 +105,13 @@ async function onRsvpSubmitted(updated: VerifiedInvitationPayload) {
         :couple-label="`${settings.partner_one_name} & ${settings.partner_two_name}`"
       />
 
-      <main>
-        <WeddingScrapbookHero
-          :settings="settings"
-          :polaroids="site.gallery"
-          :guest-banner="guestGreeting"
-        />
-
-        <!-- Formal Wedding Invitation Letter & #TheRightMarkForDesiree -->
-        <WeddingInvitationLetter :settings="settings" />
-
-        <!-- Personalized Entourage Invitation + Vintage Champagne Scalloped Personal Note -->
-        <WeddingPersonalMessageCard :invitation="invitation" />
-
-        <WeddingCountdown :settings="settings" />
-
-        <WeddingColorPaletteSection
-          :dress-code="settings.dress_code"
-          :show-dress-code="settings.section_visibility.dress_code"
-        />
-
-        <WeddingAdditionalSections
-          :settings="settings"
-          :events="site.events"
-          :gallery="site.gallery"
-          :messages="site.messages"
-          :entourage="site.entourage"
-        />
-
-        <WeddingRsvpSection
-          :configured="site.configured"
-          :rsvp-enabled="settings.rsvp_enabled"
-          :rsvp-deadline="settings.rsvp_deadline"
-          :initial-invitation="invitation"
-          :preview-mode="isPreview"
-          @submitted="onRsvpSubmitted"
-        />
-      </main>
+      <WeddingInvitationContent
+        :site="site"
+        :initial-invitation="invitation"
+        :guest-banner="guestGreeting"
+        :preview-mode="isPreview"
+        @submitted="onRsvpSubmitted"
+      />
 
       <footer class="border-t border-champagne/20 bg-navy-deep/80 py-12 text-center">
         <p class="font-script text-4xl text-ivory">

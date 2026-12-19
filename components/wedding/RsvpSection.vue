@@ -46,6 +46,11 @@ const isSearching = ref(false)
 
 // Verified invitation & form state
 const invitation = ref<VerifiedInvitationPayload | null>(props.initialInvitation || null)
+const closingQuestion = computed(() => {
+  const role = invitation.value?.guests.find(guest => guest.role_assignment?.is_entourage)?.role_assignment
+  return role?.role_question?.trim() || 'Will you join us on our wedding day?'
+})
+
 const step = ref<'verify' | 'form' | 'review' | 'submitted'>(
   props.initialInvitation
     ? props.initialInvitation.already_submitted
@@ -327,7 +332,7 @@ const formattedDeadline = computed(() => {
               Répondez S’il Vous Plaît
             </p>
             <h2 class="mt-2 font-script text-5xl text-navy sm:text-6xl">
-              Kindly Respond
+              {{ closingQuestion }}
             </h2>
             <p class="mt-1 font-handwriting text-2xl text-rust">
               We have reserved seats especially for you
