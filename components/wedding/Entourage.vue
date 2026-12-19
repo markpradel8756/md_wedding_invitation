@@ -13,9 +13,9 @@ const groups = computed(() => groupEntourage(props.entries))
       <img src="/images/floral-corner-ivory.jpg" alt="" class="watercolor-multiply absolute left-0 top-0 w-24 opacity-70 sm:w-36" />
       <div class="relative">
         <p class="font-heading text-xs font-bold uppercase tracking-[0.3em] text-rust">Standing Beside Us</p>
-        <h2 class="mt-3 font-heading text-3xl font-semibold text-navy sm:text-4xl">
+        <h1 class="mt-3 font-heading text-3xl font-semibold text-navy sm:text-4xl">
           Wedding Entourage &amp; Assignments
-        </h2>
+        </h1>
         <WeddingBotanicalDivider tone="rust" class="my-4" />
         <dl v-if="groups.length" class="grid gap-x-8 sm:grid-cols-2">
           <div

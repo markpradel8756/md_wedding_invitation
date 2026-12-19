@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  ArrowRight,
   CalendarClock,
   ChevronDown,
   MessageSquareHeart,
@@ -7,7 +8,6 @@ import {
 } from 'lucide-vue-next'
 import type {
   GalleryImage,
-  PublicEntourageEntry,
   PublicGuestMessage,
   WeddingEvent,
   WeddingSettings
@@ -17,7 +17,6 @@ const props = defineProps<{
   settings: WeddingSettings
   events: WeddingEvent[]
   gallery: GalleryImage[]
-  entourage: PublicEntourageEntry[]
   messages: PublicGuestMessage[]
 }>()
 
@@ -94,7 +93,12 @@ function formatMessageDate(iso: string) {
     </section>
   </div>
 
-  <WeddingEntourage v-if="vis.entourage" :entries="entourage" />
+  <div v-if="vis.entourage" class="px-4 pb-10 pt-2 text-center sm:pb-14">
+    <NuxtLink to="/entourage" class="btn-rust border border-champagne/60">
+      <span>Wedding Entourage &amp; Assignments</span>
+      <ArrowRight class="h-4 w-4 shrink-0" aria-hidden="true" />
+    </NuxtLink>
+  </div>
 
   <div class="space-y-16 py-6 sm:space-y-24 [&>section]:scroll-mt-20">
     <!-- COUPLE'S PHOTO GALLERY -->
