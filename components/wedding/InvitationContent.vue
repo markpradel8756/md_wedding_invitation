@@ -15,7 +15,6 @@ const settings = computed(() => props.site.settings)
 const visibility = computed(() => settings.value.section_visibility)
 const navigationVisibility = computed(() => ({
   ...visibility.value,
-  love_story: visibility.value.love_story && settings.value.love_story.length > 0,
   gallery: visibility.value.gallery && props.site.gallery.some(photo => photo.category === 'gallery'),
   faqs: visibility.value.faqs && settings.value.faqs.length > 0
 }))
@@ -36,16 +35,14 @@ const invitation = computed(() => props.initialInvitation || verified.value)
       </template>
     </WeddingScrapbookHero>
 
-    <WeddingEntourage v-if="visibility.entourage" :entries="site.entourage" />
-    <WeddingCountdown :settings="settings" />
+    <WeddingVenues :settings="settings" :events="site.events" />
     <WeddingAdditionalSections
       :settings="settings"
       :events="site.events"
       :gallery="site.gallery"
       :messages="site.messages"
+      :entourage="site.entourage"
     />
-    <WeddingVenues :settings="settings" :events="site.events" />
-    <WeddingColorPaletteSection v-if="visibility.dress_code" :dress-code="settings.dress_code" show-dress-code />
 
     <WeddingRsvpSection
       v-if="visibility.rsvp"

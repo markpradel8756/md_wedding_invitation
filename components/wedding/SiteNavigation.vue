@@ -14,13 +14,12 @@ const navLinks = computed(() => {
     { label: 'Invitation', href: '#invitation' }
   ]
   const vis = props.visibility
-  if (vis.entourage) items.push({ label: 'Entourage', href: '#entourage' })
-  items.push({ label: 'Countdown', href: '#countdown' })
-  if (vis.love_story) items.push({ label: 'Story', href: '#love-story' })
-  if (vis.gallery) items.push({ label: 'Gallery', href: '#gallery' })
-  if (vis.faqs) items.push({ label: 'FAQs', href: '#faqs' })
   if (vis.ceremony_details || vis.reception_details) items.push({ label: 'Venues', href: '#details' })
+  if (vis.entourage) items.push({ label: 'Entourage', href: '#entourage' })
+  if (vis.gallery) items.push({ label: 'Gallery', href: '#gallery' })
+  items.push({ label: 'Countdown', href: '#countdown' })
   if (vis.dress_code) items.push({ label: 'Attire', href: '#color-palette' })
+  if (vis.faqs) items.push({ label: 'FAQs', href: '#faqs' })
   if (vis.rsvp) items.push({ label: 'RSVP', href: '#rsvp' })
   return items
 })

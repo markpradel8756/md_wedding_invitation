@@ -7,6 +7,7 @@ import {
 } from 'lucide-vue-next'
 import type {
   GalleryImage,
+  PublicEntourageEntry,
   PublicGuestMessage,
   WeddingEvent,
   WeddingSettings
@@ -16,6 +17,7 @@ const props = defineProps<{
   settings: WeddingSettings
   events: WeddingEvent[]
   gallery: GalleryImage[]
+  entourage: PublicEntourageEntry[]
   messages: PublicGuestMessage[]
 }>()
 
@@ -46,53 +48,9 @@ function formatMessageDate(iso: string) {
 </script>
 
 <template>
-  <div class="space-y-16 py-6 sm:space-y-24 [&>section]:scroll-mt-20">
-    <!-- OUR LOVE STORY -->
-    <section v-if="vis.love_story && settings.love_story.length > 0" id="love-story" class="relative">
-      <div class="mx-auto max-w-5xl px-4 sm:px-6">
-        <div class="text-center">
-          <h2 class="font-script text-5xl text-ivory sm:text-6xl">
-            Our Love Story
-          </h2>
-          <WeddingBotanicalDivider tone="champagne" class="mt-2" />
-        </div>
-
-        <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-          <article
-            v-for="(chapter, idx) in settings.love_story"
-            :key="idx"
-            class="polaroid-card relative flex flex-col rounded-md p-3.5 pb-7 text-navy"
-            :class="idx % 2 === 0 ? '-rotate-1 hover:rotate-0' : 'rotate-1 hover:rotate-0'"
-          >
-            <span
-              class="washi-tape absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2"
-              aria-hidden="true"
-            />
-            <div v-if="chapter.image_url" class="aspect-square overflow-hidden bg-champagne/25">
-              <img
-                :src="chapter.image_url"
-                :alt="chapter.title"
-                class="h-full w-full object-cover transition duration-500 hover:scale-105"
-              />
-            </div>
-            <div class="mt-4 flex flex-1 flex-col text-center">
-              <span class="font-heading text-xs font-bold uppercase tracking-[0.26em] text-rust">
-                {{ chapter.year }}
-              </span>
-              <h3 class="mt-1 font-display text-xl font-semibold text-navy">
-                {{ chapter.title }}
-              </h3>
-              <p class="mt-2 font-body text-sm leading-relaxed text-navy/80">
-                {{ chapter.description }}
-              </p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
+  <div v-if="vis.wedding_program" class="py-6 [&>section]:scroll-mt-20">
     <!-- WEDDING PROGRAM TIMELINE -->
-    <section v-if="vis.wedding_program" id="program" class="relative">
+    <section id="program" class="relative">
       <div class="mx-auto max-w-4xl px-4 sm:px-6">
         <div class="paper-ivory relative overflow-hidden rounded-2xl px-6 py-12 sm:px-12">
           <div class="pointer-events-none absolute inset-3 rounded-xl border border-champagne/90" aria-hidden="true" />
@@ -134,7 +92,11 @@ function formatMessageDate(iso: string) {
         </div>
       </div>
     </section>
+  </div>
 
+  <WeddingEntourage v-if="vis.entourage" :entries="entourage" />
+
+  <div class="space-y-16 py-6 sm:space-y-24 [&>section]:scroll-mt-20">
     <!-- COUPLE'S PHOTO GALLERY -->
     <section v-if="vis.gallery && galleryPhotos.length > 0" id="gallery" class="relative">
       <div class="mx-auto max-w-5xl px-4 sm:px-6">
@@ -205,6 +167,55 @@ function formatMessageDate(iso: string) {
       </Teleport>
     </section>
 
+    <!-- OUR LOVE STORY -->
+    <section v-if="vis.love_story && settings.love_story.length > 0" id="love-story" class="relative">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="text-center">
+          <h2 class="font-script text-5xl text-ivory sm:text-6xl">
+            Our Love Story
+          </h2>
+          <WeddingBotanicalDivider tone="champagne" class="mt-2" />
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
+          <article
+            v-for="(chapter, idx) in settings.love_story"
+            :key="idx"
+            class="polaroid-card relative flex flex-col rounded-md p-3.5 pb-7 text-navy"
+            :class="idx % 2 === 0 ? '-rotate-1 hover:rotate-0' : 'rotate-1 hover:rotate-0'"
+          >
+            <span
+              class="washi-tape absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2"
+              aria-hidden="true"
+            />
+            <div v-if="chapter.image_url" class="aspect-square overflow-hidden bg-champagne/25">
+              <img
+                :src="chapter.image_url"
+                :alt="chapter.title"
+                class="h-full w-full object-cover transition duration-500 hover:scale-105"
+              />
+            </div>
+            <div class="mt-4 flex flex-1 flex-col text-center">
+              <span class="font-heading text-xs font-bold uppercase tracking-[0.26em] text-rust">
+                {{ chapter.year }}
+              </span>
+              <h3 class="mt-1 font-display text-xl font-semibold text-navy">
+                {{ chapter.title }}
+              </h3>
+              <p class="mt-2 font-body text-sm leading-relaxed text-navy/80">
+                {{ chapter.description }}
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <WeddingCountdown :settings="settings" />
+  <WeddingColorPaletteSection v-if="vis.dress_code" :dress-code="settings.dress_code" show-dress-code />
+
+  <div class="space-y-16 py-6 sm:space-y-24 [&>section]:scroll-mt-20">
     <!-- FREQUENTLY ASKED QUESTIONS -->
     <section v-if="vis.faqs && settings.faqs.length > 0" id="faqs" class="relative">
       <div class="mx-auto max-w-4xl px-4 sm:px-6">
