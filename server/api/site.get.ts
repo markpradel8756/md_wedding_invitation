@@ -63,7 +63,7 @@ export default defineEventHandler(async (event): Promise<PublicSitePayload> => {
             guests!inner ( full_name ),
             wedding_roles!inner ( name, slug, is_entourage, sort_order )
           `)
-          .eq('role_status', 'accepted')
+          .neq('role_status', 'declined')
       : Promise.resolve({ data: [] as any[] })
   ])
 
