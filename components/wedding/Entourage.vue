@@ -17,7 +17,7 @@ const groups = computed(() => groupEntourage(props.entries))
           Wedding Entourage &amp; Assignments
         </h2>
         <WeddingBotanicalDivider tone="rust" class="my-4" />
-        <dl class="grid gap-x-8 sm:grid-cols-2">
+        <dl v-if="groups.length" class="grid gap-x-8 sm:grid-cols-2">
           <div
             v-for="(group, index) in groups"
             :key="group.role"
@@ -32,6 +32,9 @@ const groups = computed(() => groupEntourage(props.entries))
             </dd>
           </div>
         </dl>
+        <p v-else class="mt-6 font-handwriting text-2xl text-rust sm:text-3xl">
+          Wedding Entourage Coming Soon
+        </p>
       </div>
     </div>
   </section>

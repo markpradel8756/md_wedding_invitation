@@ -12,10 +12,7 @@ const emit = defineEmits<{
 }>()
 
 const settings = computed(() => props.site.settings)
-const visibility = computed(() => ({
-  ...settings.value.section_visibility,
-  entourage: settings.value.section_visibility.entourage && props.site.entourage.length > 0
-}))
+const visibility = computed(() => settings.value.section_visibility)
 const verified = ref<VerifiedInvitationPayload | null>(null)
 const invitation = computed(() => props.initialInvitation || verified.value)
 </script>
