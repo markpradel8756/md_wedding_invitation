@@ -180,14 +180,13 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Persist individual attendance & independent role responses
+  // Persist individual attendance responses (and optional role decision only if explicitly provided)
   const rsvpRows = parsed.data.responses.map((r) => {
     const meta = authorizedGuestMap.get(r.guestId)!
-    const resolvedRoleResponse = meta.isEntourage
-      ? r.roleResponse === 'accepted' || r.roleResponse === 'declined'
+    const resolvedRoleResponse =
+      meta.isEntourage && (r.roleResponse === 'accepted' || r.roleResponse === 'declined')
         ? r.roleResponse
-        : 'declined'
-      : 'not_applicable'
+        : 'not_applicable'
 
     return {
       invitation_id: invitation.id,
@@ -214,15 +213,18 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Sync independent role acceptance status on role_assignments
+  // Sync role status only when an explicit roleResponse was submitted
   for (const r of parsed.data.responses) {
     const meta = authorizedGuestMap.get(r.guestId)!
-    if (meta.isEntourage && meta.roleAssignmentId) {
-      const roleStatus = r.roleResponse === 'accepted' ? 'accepted' : 'declined'
+    if (
+      meta.isEntourage &&
+      meta.roleAssignmentId &&
+      (r.roleResponse === 'accepted' || r.roleResponse === 'declined')
+    ) {
       await supabase
         .from('role_assignments')
         .update({
-          role_status: roleStatus,
+          role_status: r.roleResponse,
           responded_at: nowIso
         })
         .eq('id', meta.roleAssignmentId)

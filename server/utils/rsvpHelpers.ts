@@ -208,13 +208,10 @@ export async function buildVerifiedInvitationPayload(
     }
   })
 
-  const showPersonalMessage =
-    hasEntouragePersonalMessage || Boolean(invitation.personal_message_override?.trim())
+  const showPersonalMessage = Boolean(invitation.personal_message_override?.trim())
 
   const personalMessage = showPersonalMessage
-    ? invitation.personal_message_override?.trim() ||
-      settings.personal_invitation_message ||
-      DEFAULT_PERSONAL_MESSAGE
+    ? invitation.personal_message_override!.trim()
     : null
 
   return {

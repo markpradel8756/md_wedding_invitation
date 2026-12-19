@@ -218,11 +218,7 @@ async function submitRsvp() {
     const responses = invitation.value.guests.map((g) => ({
       guestId: g.id,
       attendanceStatus: decisions[g.id]?.attendanceStatus || 'declined',
-      roleResponse: g.role_assignment?.is_entourage
-        ? decisions[g.id]?.roleResponse === 'accepted'
-          ? 'accepted'
-          : 'declined'
-        : 'not_applicable'
+      roleResponse: 'not_applicable' as const
     }))
 
     const updated = await $fetch<VerifiedInvitationPayload>('/api/rsvp/submit', {
@@ -642,77 +638,6 @@ const formattedDeadline = computed(() => {
                       </div>
                     </div>
                   </div>
-
-                  <!-- Independent Entourage Wedding Role Confirmation (Step 6) -->
-                  <div
-                    v-if="guest.role_assignment?.is_entourage"
-                    class="mt-4 rounded-lg border border-champagne-dark/80 bg-champagne/25 p-4"
-                  >
-                    <p class="font-heading text-xs font-bold uppercase tracking-[0.2em] text-rust">
-                      Wedding Role Confirmation — {{ guest.role_assignment.display_role_title }}
-                    </p>
-                    <p
-                      v-if="guest.role_assignment.role_question"
-                      class="mt-1 font-handwriting text-xl text-navy"
-                    >
-                      {{ guest.role_assignment.role_question }}
-                    </p>
-                    <p class="mt-0.5 font-body text-[11px] text-navy/70">
-                      You may accept or decline your wedding role independently of your wedding attendance.
-                    </p>
-
-                    <div class="mt-3 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        role="switch"
-                        :aria-checked="decisions[guest.id]?.roleResponse === 'accepted'"
-                        :aria-label="`Wedding role toggle for ${guest.full_name}`"
-                        class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors"
-                        :class="
-                          decisions[guest.id]?.roleResponse === 'accepted'
-                            ? 'border-burnt-orange bg-burnt-orange'
-                            : 'border-navy/25 bg-ivory'
-                        "
-                        @click="toggleRole(guest.id)"
-                      >
-                        <span
-                          class="inline-block h-5 w-5 transform rounded-full bg-ivory shadow transition-transform"
-                          :class="
-                            decisions[guest.id]?.roleResponse === 'accepted'
-                              ? 'translate-x-6'
-                              : 'translate-x-1'
-                          "
-                        />
-                      </button>
-
-                      <div class="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          class="rounded-full border px-4 py-1.5 font-heading text-xs font-semibold transition"
-                          :class="
-                            decisions[guest.id]?.roleResponse === 'accepted'
-                              ? 'border-burnt-orange bg-burnt-orange text-ivory'
-                              : 'border-champagne-dark bg-ivory text-navy/80 hover:border-burnt-orange'
-                          "
-                          @click="setRole(guest.id, 'accepted')"
-                        >
-                          Accept Wedding Role
-                        </button>
-                        <button
-                          type="button"
-                          class="rounded-full border px-4 py-1.5 font-heading text-xs font-semibold transition"
-                          :class="
-                            decisions[guest.id]?.roleResponse === 'declined'
-                              ? 'border-navy bg-navy text-ivory'
-                              : 'border-champagne-dark bg-ivory text-navy/80 hover:border-navy'
-                          "
-                          @click="setRole(guest.id, 'declined')"
-                        >
-                          Decline Wedding Role
-                        </button>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
 
@@ -799,22 +724,9 @@ const formattedDeadline = computed(() => {
                   <p class="font-display text-base font-semibold text-navy">{{ guest.full_name }}</p>
                   <p
                     v-if="guest.role_assignment?.is_entourage"
-                    class="font-body text-xs text-navy/75"
+                    class="font-body text-xs text-navy/70"
                   >
-                    {{ guest.role_assignment.display_role_title }}:
-                    <strong
-                      :class="
-                        decisions[guest.id]?.roleResponse === 'accepted'
-                          ? 'text-burnt-orange'
-                          : 'text-navy/70'
-                      "
-                    >
-                      {{
-                        decisions[guest.id]?.roleResponse === 'accepted'
-                          ? 'Role Accepted'
-                          : 'Role Declined'
-                      }}
-                    </strong>
+                    {{ guest.role_assignment.display_role_title }}
                   </p>
                 </div>
 
@@ -913,12 +825,7 @@ const formattedDeadline = computed(() => {
                       v-if="g.role_assignment?.is_entourage"
                       class="text-xs text-burnt-orange"
                     >
-                      {{ g.role_assignment.display_role_title }} —
-                      {{
-                        g.rsvp_response.role_response === 'accepted'
-                          ? 'Accepted Role'
-                          : 'Declined Role'
-                      }}
+                      {{ g.role_assignment.display_role_title }}
                     </span>
                   </li>
                 </ul>
@@ -936,12 +843,7 @@ const formattedDeadline = computed(() => {
                       v-if="g.role_assignment?.is_entourage"
                       class="text-xs text-navy/60"
                     >
-                      {{ g.role_assignment.display_role_title }} —
-                      {{
-                        g.rsvp_response.role_response === 'accepted'
-                          ? 'Accepted Role'
-                          : 'Declined Role'
-                      }}
+                      {{ g.role_assignment.display_role_title }}
                     </span>
                   </li>
                 </ul>
