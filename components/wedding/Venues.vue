@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ExternalLink, Heart, MapPin, Sparkles } from 'lucide-vue-next'
+import { Clock, ExternalLink, Heart, MapPin, Sparkles } from 'lucide-vue-next'
 import type { WeddingEvent, WeddingSettings } from '~/types/wedding'
 
 const props = defineProps<{ settings: WeddingSettings; events: WeddingEvent[] }>()
@@ -11,10 +11,13 @@ const venues = computed(() => {
     .map(type => {
       const matching = events.filter(item => item.event_type === type)
       const event = matching.find(item => !item.is_tba)
+      const details = event || matching[0]
       const announced = !settings[`${type}_venue_tba`]
       return {
         type,
-        title: event?.title || matching[0]?.title || (type === 'ceremony' ? 'Wedding Ceremony' : 'Wedding Reception'),
+        title: details?.title || (type === 'ceremony' ? 'Wedding Ceremony' : 'Wedding Reception'),
+        description: details?.description,
+        time: event?.event_time || (type === 'ceremony' && !settings.wedding_time_tba && settings.wedding_time),
         name: event?.venue_name || (announced && settings[`${type}_venue`]),
         address: event?.venue_address || (announced && settings[`${type}_address`]),
         map: vis.venue_maps && event?.map_url,
@@ -26,7 +29,7 @@ const venues = computed(() => {
 
 <template>
   <section v-if="venues.length" id="details" class="mx-auto max-w-5xl px-4 py-12 text-center sm:px-6 sm:py-16">
-    <p class="font-heading text-xs uppercase tracking-[0.34em] text-champagne">Venues</p>
+    <p class="font-heading text-xs uppercase tracking-[0.34em] text-champagne">When &amp; Where</p>
     <h2 class="mt-2 font-script text-5xl text-ivory sm:text-6xl">Ceremony &amp; Reception</h2>
     <WeddingBotanicalDivider tone="champagne" class="mt-2" />
     <div class="mt-10 grid grid-cols-1 gap-8" :class="venues.length === 2 ? 'md:grid-cols-2' : 'mx-auto max-w-md'">
@@ -53,19 +56,27 @@ const venues = computed(() => {
           <h3 class="mt-1 break-words font-display text-2xl font-semibold text-navy sm:text-3xl">
             {{ venue.title }}
           </h3>
-          <p v-if="venue.name" class="mt-5 flex items-center justify-center gap-2 font-body text-sm text-navy/85">
-            <MapPin class="h-4 w-4 shrink-0 text-rust" />
-            <span class="min-w-0 break-words">{{ venue.name }}</span>
-          </p>
-          <address v-if="venue.address" class="mt-2.5 font-body text-xs not-italic text-navy/70">
-            {{ venue.address }}
-          </address>
-          <span
-            v-if="!venue.name && !venue.address && !venue.map && !venue.embed"
-            class="mt-5 inline-block rounded-full border border-rust/30 bg-champagne/40 px-4 py-1 font-heading text-xs font-semibold uppercase tracking-[0.22em] text-rust"
-          >
-            Details To Be Announced
-          </span>
+          <div class="mt-5 space-y-2.5 text-sm text-navy/85">
+            <p class="inline-flex items-center gap-2 font-heading text-base font-semibold text-navy">
+              <Clock class="h-4 w-4 shrink-0 text-burnt-orange" />
+              <span>Time: {{ venue.time || 'To Be Announced' }}</span>
+            </p>
+            <p class="flex items-center justify-center gap-2 font-body">
+              <MapPin class="h-4 w-4 shrink-0 text-rust" />
+              <span class="min-w-0 break-words">Venue: {{ venue.name || 'To Be Announced' }}</span>
+            </p>
+            <address v-if="venue.address" class="font-body text-xs not-italic text-navy/70">
+              {{ venue.address }}
+            </address>
+            <p v-if="venue.description" class="pt-2 font-body text-sm leading-relaxed text-navy/75">
+              {{ venue.description }}
+            </p>
+          </div>
+          <div v-if="!venue.name && !venue.address && !venue.map && !venue.embed" class="mt-5">
+            <span class="inline-block rounded-full border border-rust/30 bg-champagne/40 px-4 py-1 font-heading text-xs font-semibold uppercase tracking-[0.22em] text-rust">
+              Details To Be Announced
+            </span>
+          </div>
           <iframe
             v-if="venue.embed"
             :src="venue.embed"
