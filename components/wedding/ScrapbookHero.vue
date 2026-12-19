@@ -240,7 +240,12 @@ const formattedDate = computed(() => formatWeddingDate(props.settings.wedding_da
                 <a v-if="settings.section_visibility.rsvp" href="#rsvp" class="btn-rust">
                   Confirm Attendance
                 </a>
-                <slot name="scrapbook" />
+                <a
+                  href="#countdown"
+                  class="inline-flex items-center justify-center rounded-full border border-navy/25 bg-ivory/70 px-5 py-3 font-heading text-sm font-semibold tracking-wide text-navy transition hover:border-rust hover:text-rust"
+                >
+                  View Details
+                </a>
               </div>
             </div>
           </div>

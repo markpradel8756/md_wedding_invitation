@@ -13,13 +13,21 @@ const emit = defineEmits<{
 
 const settings = computed(() => props.site.settings)
 const visibility = computed(() => settings.value.section_visibility)
+const navigationVisibility = computed(() => ({
+  ...visibility.value,
+  love_story: visibility.value.love_story && settings.value.love_story.length > 0,
+  gallery: visibility.value.gallery && props.site.gallery.some(photo =>
+    photo.category === 'gallery' || photo.category === 'hero_polaroid'
+  ),
+  faqs: visibility.value.faqs && settings.value.faqs.length > 0
+}))
 const verified = ref<VerifiedInvitationPayload | null>(null)
 const invitation = computed(() => props.initialInvitation || verified.value)
 </script>
 
 <template>
   <WeddingSiteNavigation
-    :visibility="visibility"
+    :visibility="navigationVisibility"
     :couple-label="`${settings.partner_one_name} & ${settings.partner_two_name}`"
   />
 
@@ -28,17 +36,16 @@ const invitation = computed(() => props.initialInvitation || verified.value)
       <template #note>
         <WeddingPersonalMessageCard v-if="invitation" :invitation="invitation" />
       </template>
-      <template #scrapbook>
-        <WeddingAdditionalSections
-          :settings="settings"
-          :events="site.events"
-          :gallery="site.gallery"
-          :messages="site.messages"
-        />
-      </template>
     </WeddingScrapbookHero>
 
     <WeddingEntourage v-if="visibility.entourage" :entries="site.entourage" />
+    <WeddingCountdown :settings="settings" />
+    <WeddingAdditionalSections
+      :settings="settings"
+      :events="site.events"
+      :gallery="site.gallery"
+      :messages="site.messages"
+    />
     <WeddingVenues :settings="settings" :events="site.events" />
     <WeddingColorPaletteSection v-if="visibility.dress_code" :dress-code="settings.dress_code" show-dress-code />
 

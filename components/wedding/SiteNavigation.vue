@@ -15,6 +15,10 @@ const navLinks = computed(() => {
   ]
   const vis = props.visibility
   if (vis.entourage) items.push({ label: 'Entourage', href: '#entourage' })
+  items.push({ label: 'Countdown', href: '#countdown' })
+  if (vis.love_story) items.push({ label: 'Story', href: '#love-story' })
+  if (vis.gallery) items.push({ label: 'Gallery', href: '#gallery' })
+  if (vis.faqs) items.push({ label: 'FAQs', href: '#faqs' })
   if (vis.ceremony_details || vis.reception_details) items.push({ label: 'Venues', href: '#details' })
   if (vis.dress_code) items.push({ label: 'Attire', href: '#color-palette' })
   if (vis.rsvp) items.push({ label: 'RSVP', href: '#rsvp' })
@@ -37,7 +41,7 @@ const navLinks = computed(() => {
       </a>
 
       <!-- Desktop Links -->
-      <div class="hidden items-center gap-6 lg:flex">
+      <div class="hidden items-center gap-4 xl:flex">
         <a
           v-for="link in navLinks"
           :key="link.href"
@@ -61,7 +65,7 @@ const navLinks = computed(() => {
       <!-- Mobile Menu Toggle -->
       <button
         type="button"
-        class="flex h-10 w-10 items-center justify-center rounded-full border border-champagne/35 text-champagne lg:hidden"
+        class="flex h-10 w-10 items-center justify-center rounded-full border border-champagne/35 text-champagne xl:hidden"
         :aria-label="mobileOpen ? 'Close menu' : 'Open menu'"
         @click="mobileOpen = !mobileOpen"
       >
@@ -73,7 +77,7 @@ const navLinks = computed(() => {
     <!-- Mobile Dropdown -->
     <div
       v-if="mobileOpen"
-      class="border-t border-champagne/20 bg-navy-deep px-6 py-4 lg:hidden"
+      class="max-h-[75dvh] overflow-y-auto border-t border-champagne/20 bg-navy-deep px-6 py-4 xl:hidden"
     >
       <div class="flex flex-col gap-3">
         <a
