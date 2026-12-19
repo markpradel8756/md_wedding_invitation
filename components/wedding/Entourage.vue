@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Users } from 'lucide-vue-next'
 import type { PublicEntourageEntry } from '~/types/wedding'
 import { groupEntourage } from '~/utils/entourage'
 
@@ -8,26 +9,27 @@ const groups = computed(() => groupEntourage(props.entries))
 
 <template>
   <section id="entourage" class="mx-auto max-w-4xl px-4 py-12 text-center sm:px-6 sm:py-16">
-    <div class="paper-ivory relative overflow-hidden rounded-2xl px-7 py-12 sm:px-14">
+    <div class="paper-ivory relative overflow-hidden rounded-2xl px-6 py-12 sm:px-12">
       <div class="pointer-events-none absolute inset-3 rounded-xl border border-champagne" />
-      <img src="/images/floral-corner-ivory.jpg" alt="" class="watercolor-multiply absolute left-0 top-0 w-24 opacity-70 sm:w-36" />
+      <img src="/images/floral-corner-ivory.jpg" alt="" class="watercolor-multiply absolute -left-2 -top-2 w-28 opacity-75 sm:w-36" />
       <div class="relative">
-        <p class="font-heading text-xs font-bold uppercase tracking-[0.3em] text-rust">Standing Beside Us</p>
-        <h1 class="mt-3 font-heading text-3xl font-semibold text-navy sm:text-4xl">
+        <Users class="mx-auto h-6 w-6 text-burnt-orange" aria-hidden="true" />
+        <p class="mt-2 font-heading text-xs font-bold uppercase tracking-[0.3em] text-rust">Standing Beside Us</p>
+        <h1 class="mt-1 text-balance font-heading text-3xl font-semibold text-navy sm:text-4xl">
           Wedding Entourage &amp; Assignments
         </h1>
-        <WeddingBotanicalDivider tone="rust" class="my-4" />
-        <dl v-if="groups.length" class="grid gap-x-8 sm:grid-cols-2">
+        <WeddingBotanicalDivider tone="rust" class="my-3" />
+        <dl v-if="groups.length" class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div
             v-for="(group, index) in groups"
             :key="group.role"
-            class="border-b border-champagne py-4 last:border-0"
+            class="min-w-0 break-words rounded-xl border border-champagne/80 bg-ivory-cream/80 p-5"
             :class="{ 'sm:col-span-2': index === groups.length - 1 && index % 2 === 0 }"
           >
-            <dt class="font-heading text-sm font-bold uppercase tracking-widest text-rust">
+            <dt class="mb-2.5 text-balance font-heading text-sm font-bold uppercase tracking-[0.24em] text-rust">
               {{ group.role }}
             </dt>
-            <dd v-for="(name, i) in group.names" :key="i" class="mt-1 break-words font-display text-xl text-navy">
+            <dd v-for="(name, i) in group.names" :key="i" class="mt-1 font-body text-sm text-navy/90">
               {{ name }}
             </dd>
           </div>
