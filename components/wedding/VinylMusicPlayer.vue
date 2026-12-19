@@ -21,9 +21,42 @@ const volume = ref(0.65)
 const audioEl = ref<HTMLAudioElement | null>(null)
 const hasCustomAudio = computed(() => Boolean(props.audioUrl))
 const { registerMusicStarter, unregisterMusicStarter } = useWeddingMusic()
+const isPreview = useRoute().query.preview === '1'
+const preferenceKey = 'wedding:music'
+
+// A temporary pause while away must not change the listener's choice.
+let wantsMusic: boolean | null = null
+let playbackId = 0
+let starting = false
+
+function rememberMusic() {
+  if (isPreview || wantsMusic === null) return
+  try {
+    localStorage.setItem(preferenceKey, JSON.stringify({
+      playing: wantsMusic, muted: isMuted.value, volume: volume.value
+    }))
+  } catch {
+    // Storage can be disabled. In-page resume still works.
+  }
+}
+
+function restoreMusic() {
+  if (isPreview) return
+  try {
+    const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null')
+    if (typeof saved?.playing !== 'boolean') return
+    wantsMusic = saved.playing
+    if (Number.isFinite(saved.volume) && saved.volume >= 0 && saved.volume <= 1) {
+      volume.value = saved.volume
+    }
+    isMuted.value = saved.muted === true
+  } catch {
+    // Keep the normal envelope opening behavior without saved preferences.
+  }
+}
 
 // Gentle built-in romantic harp/music-box Web Audio chord synthesizer fallback
-// when an administrator hasn't uploaded an MP3 file yet. Never autoplays!
+// when an administrator hasn't uploaded an MP3 file yet.
 let audioCtx: AudioContext | null = null
 let masterGain: GainNode | null = null
 let chimeTimer: ReturnType<typeof setInterval> | null = null
@@ -60,59 +93,79 @@ function playSynthArpeggio() {
   })
 }
 
-function startSynth() {
+function unlockSynth() {
+  // Web Audio can leave resume() pending until a user gesture.
+  audioCtx?.resume().catch(() => {})
+}
+
+async function startSynth(id: number) {
   const Ctx = window.AudioContext || (window as any).webkitAudioContext
-  if (!Ctx) return
-  if (!audioCtx) {
-    audioCtx = new Ctx()
-    masterGain = audioCtx.createGain()
-    masterGain.connect(audioCtx.destination)
+  if (!Ctx) return false
+  if (!audioCtx) audioCtx = new Ctx()
+  if (audioCtx.state !== 'running') {
+    document.addEventListener('click', unlockSynth, { once: true })
+    await audioCtx.resume()
   }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume()
-  }
-  if (masterGain) {
-    masterGain.gain.setValueAtTime(isMuted.value ? 0 : volume.value * 0.55, audioCtx.currentTime)
-  }
+  if (id !== playbackId || audioCtx.state !== 'running') return false
+  document.removeEventListener('click', unlockSynth)
+  masterGain = audioCtx.createGain()
+  masterGain.gain.value = isMuted.value ? 0 : volume.value * 0.55
+  masterGain.connect(audioCtx.destination)
   playSynthArpeggio()
   chimeTimer = setInterval(playSynthArpeggio, 2600)
+  return true
 }
 
 function stopSynth() {
+  document.removeEventListener('click', unlockSynth)
   if (chimeTimer) {
     clearInterval(chimeTimer)
     chimeTimer = null
   }
+  masterGain?.disconnect()
+  masterGain = null
+  audioCtx?.suspend().catch(() => {})
 }
 
-async function startMusic() {
-  if (isPlaying.value) return
-  if (hasCustomAudio.value && audioEl.value) {
-    try {
-      audioEl.value.volume = isMuted.value ? 0 : volume.value
+async function resumeMusic() {
+  if (!wantsMusic || document.hidden || isPlaying.value || starting) return
+  const id = ++playbackId
+  starting = true
+  try {
+    if (hasCustomAudio.value && audioEl.value) {
+      applyVolume()
       await audioEl.value.play()
-      isPlaying.value = true
-    } catch {
-      isPlaying.value = false
+    } else if (!(await startSynth(id))) return
+    if (id === playbackId) isPlaying.value = true
+  } catch (error) {
+    if (id === playbackId && error instanceof DOMException && error.name === 'NotAllowedError') {
+      document.addEventListener('click', resumeMusic, { once: true })
     }
-  } else {
-    startSynth()
-    isPlaying.value = true
+  } finally {
+    if (id === playbackId) starting = false
   }
 }
 
-async function togglePlay() {
-  if (isPlaying.value) {
-    pauseMusic()
-    return
-  }
-  await startMusic()
+function openWithMusic() {
+  if (wantsMusic === false) return
+  wantsMusic = true
+  rememberMusic()
+  void resumeMusic()
 }
 
-function pauseMusic() {
-  if (audioEl.value && !audioEl.value.paused) {
-    audioEl.value.pause()
-  }
+function togglePlay() {
+  wantsMusic = !isPlaying.value
+  rememberMusic()
+  if (wantsMusic) void resumeMusic()
+  else suspendMusic()
+}
+
+function suspendMusic() {
+  // Ignore a late play() result if the page was hidden while loading.
+  playbackId++
+  starting = false
+  document.removeEventListener('click', resumeMusic)
+  audioEl.value?.pause()
   stopSynth()
   isPlaying.value = false
 }
@@ -120,11 +173,13 @@ function pauseMusic() {
 function toggleMute() {
   isMuted.value = !isMuted.value
   applyVolume()
+  rememberMusic()
 }
 
 function applyVolume() {
   const effective = isMuted.value ? 0 : volume.value
   if (audioEl.value) {
+    audioEl.value.muted = isMuted.value
     audioEl.value.volume = effective
   }
   if (masterGain && audioCtx) {
@@ -132,35 +187,43 @@ function applyVolume() {
   }
 }
 
-watch(volume, () => {
+function changeVolume() {
   if (volume.value > 0 && isMuted.value) {
     isMuted.value = false
   }
   applyVolume()
-})
+  rememberMusic()
+}
 
 watch(
   () => props.audioUrl,
   () => {
-    pauseMusic()
-  }
+    suspendMusic()
+    void resumeMusic()
+  },
+  { flush: 'post' }
 )
 
 function handleVisibilityChange() {
-  if (document.hidden && isPlaying.value) {
-    pauseMusic()
-  }
+  if (document.hidden) suspendMusic()
+  else void resumeMusic()
 }
 
 onMounted(() => {
+  restoreMusic()
   document.addEventListener('visibilitychange', handleVisibilityChange)
-  registerMusicStarter(startMusic)
+  window.addEventListener('pagehide', suspendMusic)
+  window.addEventListener('pageshow', resumeMusic)
+  registerMusicStarter(openWithMusic)
+  void resumeMusic()
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', handleVisibilityChange)
-  unregisterMusicStarter(startMusic)
-  pauseMusic()
+  window.removeEventListener('pagehide', suspendMusic)
+  window.removeEventListener('pageshow', resumeMusic)
+  unregisterMusicStarter(openWithMusic)
+  suspendMusic()
   if (audioCtx) {
     audioCtx.close().catch(() => {})
     audioCtx = null
@@ -281,6 +344,7 @@ onBeforeUnmount(() => {
 
         <input
           v-model.number="volume"
+          @input="changeVolume"
           type="range"
           min="0"
           max="1"
