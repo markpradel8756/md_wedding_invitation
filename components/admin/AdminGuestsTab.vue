@@ -724,7 +724,7 @@ onMounted(loadGroups)
                   </button>
                 </div>
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <input
                     v-model="g.firstName"
                     type="text"
@@ -739,14 +739,6 @@ onMounted(loadGroups)
                     placeholder="Last Name *"
                     class="rounded-lg border border-champagne-dark bg-ivory px-3 py-2 text-xs text-navy"
                   />
-                  <select
-                    v-model="g.roleId"
-                    class="rounded-lg border border-champagne-dark bg-ivory px-3 py-2 text-xs text-navy"
-                  >
-                    <option v-for="r in roles" :key="r.id" :value="r.id">
-                      {{ r.name }}
-                    </option>
-                  </select>
                 </div>
 
                 <div class="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -767,21 +759,6 @@ onMounted(loadGroups)
                     type="text"
                     placeholder="Seat Label"
                     class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
-                  />
-                </div>
-
-                <div v-if="isCustomRoleSelected(g.roleId)" class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <input
-                    v-model="g.customRoleTitle"
-                    type="text"
-                    placeholder="Custom Wedding Role Title (e.g., Veil Sponsor)"
-                    class="rounded-lg border border-burnt-orange/40 bg-ivory px-3 py-1.5 text-xs text-navy"
-                  />
-                  <input
-                    v-model="g.customRoleMessage"
-                    type="text"
-                    placeholder="Custom Personalized Role Message (optional)"
-                    class="rounded-lg border border-burnt-orange/40 bg-ivory px-3 py-1.5 text-xs text-navy"
                   />
                 </div>
               </div>
