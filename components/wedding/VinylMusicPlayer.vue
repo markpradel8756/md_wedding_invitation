@@ -147,8 +147,14 @@ async function resumeMusic() {
 }
 
 function openWithMusic() {
-  if (wantsMusic === false) return
   wantsMusic = true
+  if (isMuted.value) {
+    isMuted.value = false
+  }
+  if (volume.value <= 0) {
+    volume.value = 0.65
+  }
+  starting = false
   rememberMusic()
   void resumeMusic()
 }
@@ -215,7 +221,6 @@ onMounted(() => {
   window.addEventListener('pagehide', suspendMusic)
   window.addEventListener('pageshow', resumeMusic)
   registerMusicStarter(openWithMusic)
-  void resumeMusic()
 })
 
 onBeforeUnmount(() => {
@@ -238,7 +243,8 @@ onBeforeUnmount(() => {
       ref="audioEl"
       :src="audioUrl"
       loop
-      preload="none"
+      playsinline
+      preload="auto"
       @ended="isPlaying = false"
     />
 
