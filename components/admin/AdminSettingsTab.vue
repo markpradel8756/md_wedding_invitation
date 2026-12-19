@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowDown, ArrowUp, Plus, Save, Trash2, Users } from 'lucide-vue-next'
+import { suggestedRoles } from '~/utils/entourage'
 import type { WeddingSettings } from '~/types/wedding'
 
 const emit = defineEmits<{
@@ -20,32 +21,6 @@ const newEntourageMember = reactive({
 })
 
 const CUSTOM_ROLE_OPTION = '__custom__'
-
-const suggestedRoles = [
-  "Parents of the Bride",
-  "Parents of the Groom",
-  "Groom's Witness",
-  "Bride's Witness",
-  'Wedding Coordinator',
-  'Director of the Feast',
-  'Assistant Director of the Feast',
-  'Food Director',
-  'Chairman',
-  'Officiating Minister',
-  'Speaker',
-  'Program Director / Host',
-  'Maid of Honor',
-  'Best Man',
-  'Bridesmaid',
-  'Groomsman',
-  'Ring Bearer',
-  'Bible Bearer',
-  'Flower Girl',
-  'Usher',
-  'Usherette',
-  'Principal Sponsor',
-  'Secondary Sponsor'
-]
 
 async function loadAll() {
   loading.value = true
