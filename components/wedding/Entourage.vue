@@ -19,17 +19,14 @@ const groups = computed(() => groupEntourage(props.entries))
         <WeddingBotanicalDivider tone="rust" class="my-4" />
         <dl class="grid gap-x-8 sm:grid-cols-2">
           <div
-            v-for="group in groups"
+            v-for="(group, index) in groups"
             :key="group.role"
             class="border-b border-champagne py-4 last:border-0"
-            :class="{ 'sm:col-span-2': group.role === 'Principal Sponsor' }"
+            :class="{ 'sm:col-span-2': index === groups.length - 1 && index % 2 === 0 }"
           >
             <dt class="font-heading text-sm font-bold uppercase tracking-widest text-rust">
               {{ group.role }}
             </dt>
-            <dd v-if="!group.names.length" class="mt-1 font-body text-sm italic text-navy/70">
-              To be announced
-            </dd>
             <dd v-for="(name, i) in group.names" :key="i" class="mt-1 break-words font-display text-xl text-navy">
               {{ name }}
             </dd>

@@ -100,11 +100,6 @@ async function onRsvpSubmitted(updated: VerifiedInvitationPayload) {
         :skip-initially="isPreview"
       />
 
-      <WeddingSiteNavigation
-        :visibility="settings.section_visibility"
-        :couple-label="`${settings.partner_one_name} & ${settings.partner_two_name}`"
-      />
-
       <WeddingInvitationContent
         :site="site"
         :initial-invitation="invitation"

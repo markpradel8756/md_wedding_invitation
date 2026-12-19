@@ -26,12 +26,6 @@ useHead(() => ({
       :wedding-date-label="formatWeddingDate(settings.wedding_date)"
     />
 
-    <!-- Sticky Scrapbook Navigation -->
-    <WeddingSiteNavigation
-      :visibility="settings.section_visibility"
-      :couple-label="`${settings.partner_one_name} & ${settings.partner_two_name}`"
-    />
-
     <WeddingInvitationContent :site="site" @submitted="refreshSite()" />
 
     <!-- Romantic Vintage Scrapbook Footer -->

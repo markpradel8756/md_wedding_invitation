@@ -12,12 +12,20 @@ const emit = defineEmits<{
 }>()
 
 const settings = computed(() => props.site.settings)
-const visibility = computed(() => settings.value.section_visibility)
+const visibility = computed(() => ({
+  ...settings.value.section_visibility,
+  entourage: settings.value.section_visibility.entourage && props.site.entourage.length > 0
+}))
 const verified = ref<VerifiedInvitationPayload | null>(null)
 const invitation = computed(() => props.initialInvitation || verified.value)
 </script>
 
 <template>
+  <WeddingSiteNavigation
+    :visibility="visibility"
+    :couple-label="`${settings.partner_one_name} & ${settings.partner_two_name}`"
+  />
+
   <main class="[&>section]:scroll-mt-20">
     <WeddingScrapbookHero :settings="settings" :polaroids="site.gallery" :guest-banner="guestBanner">
       <template #note>
