@@ -15,8 +15,11 @@ const errorMsg = ref<string | null>(null)
 
 const newEntourageMember = reactive({
   name: '',
-  role: ''
+  role: '',
+  customRole: ''
 })
+
+const CUSTOM_ROLE_OPTION = '__custom__'
 
 const suggestedRoles = [
   "Parents of the Bride",
@@ -110,14 +113,24 @@ async function saveSettings() {
 function addEntourageMember() {
   if (!settings.value) return
   const name = newEntourageMember.name.trim()
-  const role = newEntourageMember.role.trim()
+  const role =
+    newEntourageMember.role === CUSTOM_ROLE_OPTION
+      ? newEntourageMember.customRole.trim()
+      : newEntourageMember.role.trim()
   if (!name || !role) {
-    errorMsg.value = 'Please enter both the person’s name and their role.'
+    errorMsg.value = 'Please enter the person’s name and select their role.'
     return
   }
   errorMsg.value = null
   settings.value.entourage_list.push({ name, role })
   newEntourageMember.name = ''
+}
+
+function getRoleOptionsForMember(currentRole: string) {
+  if (currentRole && !suggestedRoles.includes(currentRole)) {
+    return [currentRole, ...suggestedRoles]
+  }
+  return suggestedRoles
 }
 
 function moveEntourageMember(index: number, direction: -1 | 1) {
@@ -456,14 +469,17 @@ onMounted(loadAll)
             class="rounded-lg border border-champagne-dark bg-ivory px-3 py-2 text-xs text-navy sm:col-span-5"
             @keydown.enter.prevent="addEntourageMember"
           />
-          <input
+          <select
             v-model="newEntourageMember.role"
-            type="text"
-            list="entourage-role-suggestions"
-            placeholder="Wedding Role (e.g., Parents of the Bride)"
+            aria-label="Select Wedding Role"
             class="rounded-lg border border-champagne-dark bg-ivory px-3 py-2 text-xs text-navy sm:col-span-5"
-            @keydown.enter.prevent="addEntourageMember"
-          />
+          >
+            <option value="" disabled>Select Wedding Role...</option>
+            <option v-for="r in suggestedRoles" :key="r" :value="r">
+              {{ r }}
+            </option>
+            <option :value="CUSTOM_ROLE_OPTION">+ Custom Role...</option>
+          </select>
           <button
             type="button"
             class="btn-rust py-2 text-xs sm:col-span-2"
@@ -473,11 +489,17 @@ onMounted(loadAll)
             <span>Add</span>
           </button>
         </div>
-        <datalist id="entourage-role-suggestions">
-          <option v-for="r in suggestedRoles" :key="r" :value="r" />
-        </datalist>
+        <div v-if="newEntourageMember.role === CUSTOM_ROLE_OPTION" class="mt-2.5">
+          <input
+            v-model="newEntourageMember.customRole"
+            type="text"
+            placeholder="Type custom role name..."
+            class="w-full rounded-lg border border-burnt-orange/50 bg-ivory px-3 py-2 text-xs text-navy"
+            @keydown.enter.prevent="addEntourageMember"
+          />
+        </div>
         <p class="mt-2 font-body text-[11px] text-navy/65">
-          Tip: Keep the role typed in to quickly add multiple people under the same role (e.g., all Bridesmaids or Groomsmen), then click <strong>Save Entourage List</strong>.
+          Tip: Your selected role stays picked so you can quickly add multiple people under the same role (e.g., all Bridesmaids or Groomsmen), then click <strong>Save Entourage List</strong>.
         </p>
       </div>
 
@@ -497,13 +519,15 @@ onMounted(loadAll)
             placeholder="Person’s Name"
             class="flex-1 rounded-lg border border-champagne-dark bg-ivory px-3 py-1.5 text-xs font-semibold text-navy"
           />
-          <input
+          <select
             v-model="member.role"
-            type="text"
-            list="entourage-role-suggestions"
-            placeholder="Role"
+            aria-label="Member Wedding Role"
             class="flex-1 rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-rust"
-          />
+          >
+            <option v-for="r in getRoleOptionsForMember(member.role)" :key="r" :value="r">
+              {{ r }}
+            </option>
+          </select>
           <div class="flex shrink-0 items-center justify-end gap-1">
             <button
               type="button"
