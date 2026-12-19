@@ -1,53 +1,12 @@
 <script setup lang="ts">
 import { Heart } from 'lucide-vue-next'
-import type { GalleryImage, WeddingSettings } from '~/types/wedding'
+import type { WeddingSettings } from '~/types/wedding'
 import { formatWeddingDate } from '~/composables/useWeddingSite'
 
 const props = defineProps<{
   settings: WeddingSettings
-  polaroids: GalleryImage[]
   guestBanner?: string | null
 }>()
-
-const displayPolaroids = computed(() => {
-  const hero = props.polaroids.filter((p) => p.category === 'hero_polaroid').slice(0, 3)
-  if (hero.length > 0) return hero
-  return [
-    {
-      id: 'p1',
-      media_asset_id: null,
-      image_url: '/images/couple-placeholder-1.jpg',
-      title: 'Mark & Desiree',
-      caption: 'Golden Hour',
-      category: 'hero_polaroid' as const,
-      rotation_deg: -6,
-      is_published: true,
-      sort_order: 1
-    },
-    {
-      id: 'p2',
-      media_asset_id: null,
-      image_url: '/images/couple-placeholder-2.jpg',
-      title: 'Hand in Hand',
-      caption: 'Forever Begins',
-      category: 'hero_polaroid' as const,
-      rotation_deg: 5,
-      is_published: true,
-      sort_order: 2
-    },
-    {
-      id: 'p3',
-      media_asset_id: null,
-      image_url: '/images/couple-placeholder-3.jpg',
-      title: 'May 11, 2027',
-      caption: 'Cheers to Love',
-      category: 'hero_polaroid' as const,
-      rotation_deg: -3,
-      is_published: true,
-      sort_order: 3
-    }
-  ]
-})
 
 const formattedDate = computed(() => formatWeddingDate(props.settings.wedding_date))
 </script>
@@ -98,74 +57,9 @@ const formattedDate = computed(() => formatWeddingDate(props.settings.wedding_da
       <WeddingInvitationLetter :settings="settings" />
       <slot name="note" />
 
-      <!-- Living Scrapbook Composition Grid -->
-      <div class="mt-12 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
-        <!-- LEFT COLUMN: Overlapping Rotated Polaroid Photographs -->
-        <div class="relative mx-auto w-full max-w-sm lg:col-span-4 lg:max-w-none">
-          <div class="relative min-h-[420px] sm:min-h-[470px]">
-            <!-- Polaroid 1 (Top-left tilted) -->
-            <figure
-              v-if="displayPolaroids[0]"
-              class="polaroid-card absolute left-0 top-0 z-10 w-[68%] -rotate-6 rounded-[3px] p-2.5 pb-9 hover:z-30 hover:rotate-0 sm:w-[66%] sm:p-3 sm:pb-11"
-            >
-              <span
-                class="washi-tape absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 -rotate-2"
-                aria-hidden="true"
-              />
-              <div class="aspect-square overflow-hidden bg-champagne/25">
-                <img
-                  :src="displayPolaroids[0].image_url"
-                  :alt="displayPolaroids[0].title || 'Mark and Desiree portrait'"
-                  class="h-full w-full object-cover"
-                />
-              </div>
-              <figcaption class="mt-2.5 text-center font-handwriting text-lg text-navy sm:text-xl">
-                {{ displayPolaroids[0].caption || displayPolaroids[0].title || 'Mark & Desiree' }}
-              </figcaption>
-            </figure>
-
-            <!-- Polaroid 2 (Mid-right overlapping) -->
-            <figure
-              v-if="displayPolaroids[1]"
-              class="polaroid-card absolute right-0 top-24 z-20 w-[64%] rotate-[5deg] rounded-[3px] p-2.5 pb-9 hover:z-30 hover:rotate-0 sm:top-28 sm:w-[62%] sm:p-3 sm:pb-11"
-            >
-              <span
-                class="washi-tape absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 rotate-3"
-                aria-hidden="true"
-              />
-              <div class="aspect-square overflow-hidden bg-champagne/25">
-                <img
-                  :src="displayPolaroids[1].image_url"
-                  :alt="displayPolaroids[1].title || 'Mark and Desiree holding hands'"
-                  class="h-full w-full object-cover"
-                />
-              </div>
-              <figcaption class="mt-2.5 text-center font-handwriting text-lg text-navy sm:text-xl">
-                {{ displayPolaroids[1].caption || displayPolaroids[1].title || 'Always & Forever' }}
-              </figcaption>
-            </figure>
-
-            <!-- Polaroid 3 (Bottom-left anchored) -->
-            <figure
-              v-if="displayPolaroids[2]"
-              class="polaroid-card absolute bottom-0 left-5 z-10 w-[60%] -rotate-3 rounded-[3px] p-2.5 pb-9 hover:z-30 hover:rotate-0 sm:left-7 sm:w-[58%] sm:p-3 sm:pb-10"
-            >
-              <div class="aspect-square overflow-hidden bg-champagne/25">
-                <img
-                  :src="displayPolaroids[2].image_url"
-                  :alt="displayPolaroids[2].title || 'Celebration toast'"
-                  class="h-full w-full object-cover"
-                />
-              </div>
-              <figcaption class="mt-2 text-center font-handwriting text-base text-navy sm:text-lg">
-                {{ displayPolaroids[2].caption || displayPolaroids[2].title || 'May 11, 2027' }}
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-
-        <!-- CENTER COLUMN: Arched Ivory Invitation Card + Burnt Orange Satin Ribbon + Floral Envelope -->
-        <div class="relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
+      <div class="mx-auto mt-12 grid max-w-3xl grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16">
+        <!-- Arched invitation card and envelope -->
+        <div class="relative mx-auto w-full max-w-md">
           <!-- Open Burnt Orange Envelope Peeking Behind the Arched Card -->
           <div
             class="burnt-orange-paper pointer-events-none absolute -bottom-5 -left-3 -right-3 top-24 -rotate-2 overflow-hidden rounded-xl border border-champagne/25 sm:-left-5 sm:-right-5"
@@ -264,7 +158,7 @@ const formattedDate = computed(() => formatWeddingDate(props.settings.wedding_da
         </div>
 
         <!-- RIGHT COLUMN: Decorative Save the Date Mini Card + Interactive Vinyl Record -->
-        <div class="flex flex-col items-center gap-8 lg:col-span-3">
+        <div class="flex flex-col items-center gap-8">
           <!-- Interactive Vinyl Record Music Player -->
           <WeddingVinylMusicPlayer
             :audio-url="settings.background_music_url"

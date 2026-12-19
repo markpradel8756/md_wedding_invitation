@@ -16,9 +16,7 @@ const visibility = computed(() => settings.value.section_visibility)
 const navigationVisibility = computed(() => ({
   ...visibility.value,
   love_story: visibility.value.love_story && settings.value.love_story.length > 0,
-  gallery: visibility.value.gallery && props.site.gallery.some(photo =>
-    photo.category === 'gallery' || photo.category === 'hero_polaroid'
-  ),
+  gallery: visibility.value.gallery && props.site.gallery.some(photo => photo.category === 'gallery'),
   faqs: visibility.value.faqs && settings.value.faqs.length > 0
 }))
 const verified = ref<VerifiedInvitationPayload | null>(null)
@@ -32,7 +30,7 @@ const invitation = computed(() => props.initialInvitation || verified.value)
   />
 
   <main class="[&>section]:scroll-mt-20">
-    <WeddingScrapbookHero :settings="settings" :polaroids="site.gallery" :guest-banner="guestBanner">
+    <WeddingScrapbookHero :settings="settings" :guest-banner="guestBanner">
       <template #note>
         <WeddingPersonalMessageCard v-if="invitation" :invitation="invitation" />
       </template>

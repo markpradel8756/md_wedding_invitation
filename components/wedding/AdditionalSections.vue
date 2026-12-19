@@ -23,11 +23,7 @@ const vis = computed(() => props.settings.section_visibility)
 
 const programEvents = computed(() => props.events.filter((e) => e.event_type === 'program'))
 
-const galleryPhotos = computed(() => {
-  const dedicated = props.gallery.filter((img) => img.category === 'gallery')
-  if (dedicated.length > 0) return dedicated
-  return props.gallery.filter((img) => img.category === 'hero_polaroid')
-})
+const galleryPhotos = computed(() => props.gallery.filter(img => img.category === 'gallery'))
 
 const openFaqIndex = ref<number | null>(0)
 const lightboxImage = ref<GalleryImage | null>(null)

@@ -1,3 +1,4 @@
+import { GALLERY_CATEGORIES } from '~/types/wedding'
 import { z } from 'zod'
 import { requireAdminUser } from '~/server/utils/adminAuth'
 import { logActivity } from '~/server/utils/rsvpHelpers'
@@ -13,7 +14,7 @@ const completeSchema = z.object({
   title: z.string().trim().max(120).optional().default(''),
   caption: z.string().trim().max(300).optional().default(''),
   artist: z.string().trim().max(120).optional().default(''),
-  category: z.enum(['hero_polaroid', 'gallery', 'love_story']).optional().default('gallery'),
+  category: z.enum(GALLERY_CATEGORIES).optional().default('gallery'),
   rotationDeg: z.number().min(-15).max(15).optional().default(0)
 })
 

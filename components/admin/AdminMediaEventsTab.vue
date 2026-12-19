@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Calendar, Image as ImageIcon, Music, Plus, Trash2, Upload } from 'lucide-vue-next'
-import type { GalleryImage, WeddingEvent, WeddingSettings } from '~/types/wedding'
+import type { GalleryCategory, GalleryImage, WeddingEvent, WeddingSettings } from '~/types/wedding'
 
 const emit = defineEmits<{
   (e: 'changed'): void
@@ -32,7 +32,7 @@ const newEvent = reactive({
 const photoFile = ref<File | null>(null)
 const photoTitle = ref('')
 const photoCaption = ref('')
-const photoCategory = ref<'hero_polaroid' | 'gallery' | 'love_story'>('hero_polaroid')
+const photoCategory = ref<GalleryCategory>('gallery')
 const photoRotation = ref(0)
 const uploadingPhoto = ref(false)
 
@@ -110,8 +110,8 @@ function onPhotoChange(e: Event) {
 
 async function uploadDirectToSupabase(params: {
   file: File
-  assetType: 'couple_photo' | 'gallery_photo' | 'audio'
-  category?: 'hero_polaroid' | 'gallery' | 'love_story'
+  assetType: 'gallery_photo' | 'audio'
+  category?: GalleryCategory
   title?: string
   caption?: string
   artist?: string
@@ -178,7 +178,7 @@ async function uploadPhoto() {
   try {
     const res = await uploadDirectToSupabase({
       file: photoFile.value,
-      assetType: photoCategory.value === 'hero_polaroid' ? 'couple_photo' : 'gallery_photo',
+      assetType: 'gallery_photo',
       category: photoCategory.value,
       title: photoTitle.value,
       caption: photoCaption.value,
@@ -266,17 +266,16 @@ onMounted(loadData)
     <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
       <div class="flex items-center gap-2">
         <ImageIcon class="h-5 w-5 text-burnt-orange" />
-        <h2 class="font-heading text-xl font-semibold text-navy">Couple’s Photographs &amp; Hero Polaroids</h2>
+        <h2 class="font-heading text-xl font-semibold text-navy">Wedding Photos</h2>
       </div>
       <p class="mt-1 font-body text-xs text-navy/70">
-        Upload Mark &amp; Desiree’s photos directly to Supabase Storage to replace the temporary hero Polaroid placeholders or expand the photo gallery.
+        Upload photos for the gallery or love story.
       </p>
 
       <div class="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-champagne-dark bg-ivory-cream p-4 sm:grid-cols-2 lg:grid-cols-5">
         <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="text-xs text-navy lg:col-span-2" @change="onPhotoChange" />
-        <input v-model="photoCaption" type="text" placeholder="Polaroid Caption" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy" />
+        <input v-model="photoCaption" type="text" placeholder="Photo Caption" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy" />
         <select v-model="photoCategory" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy">
-          <option value="hero_polaroid">Hero Polaroid</option>
           <option value="gallery">Photo Gallery</option>
           <option value="love_story">Love Story</option>
         </select>

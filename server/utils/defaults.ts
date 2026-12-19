@@ -1,5 +1,4 @@
 import type {
-  GalleryImage,
   WeddingEvent,
   WeddingRole,
   WeddingSettings
@@ -134,42 +133,6 @@ export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
     rsvp: true
   }
 }
-
-export const DEFAULT_HERO_POLAROIDS: GalleryImage[] = [
-  {
-    id: 'placeholder-polaroid-1',
-    media_asset_id: null,
-    image_url: '/images/couple-placeholder-1.jpg',
-    title: 'Mark & Desiree',
-    caption: 'Golden Hour • Replaceable Photo',
-    category: 'hero_polaroid',
-    rotation_deg: -6,
-    is_published: true,
-    sort_order: 1
-  },
-  {
-    id: 'placeholder-polaroid-2',
-    media_asset_id: null,
-    image_url: '/images/couple-placeholder-2.jpg',
-    title: 'Hand in Hand',
-    caption: 'Always & Forever',
-    category: 'hero_polaroid',
-    rotation_deg: 5,
-    is_published: true,
-    sort_order: 2
-  },
-  {
-    id: 'placeholder-polaroid-3',
-    media_asset_id: null,
-    image_url: '/images/couple-placeholder-3.jpg',
-    title: 'Cheers to Forever',
-    caption: 'May 11, 2027',
-    category: 'hero_polaroid',
-    rotation_deg: -3,
-    is_published: true,
-    sort_order: 3
-  }
-]
 
 export const DEFAULT_WEDDING_EVENTS: WeddingEvent[] = [
   {

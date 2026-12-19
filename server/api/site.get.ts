@@ -1,6 +1,6 @@
+import { GALLERY_CATEGORIES } from '~/types/wedding'
 import type { PublicEntourageEntry, PublicSitePayload } from '~/types/wedding'
 import {
-  DEFAULT_HERO_POLAROIDS,
   DEFAULT_WEDDING_EVENTS,
   DEFAULT_WEDDING_ROLES,
   DEFAULT_WEDDING_SETTINGS
@@ -23,7 +23,7 @@ export default defineEventHandler(async (event): Promise<PublicSitePayload> => {
       settings: { ...DEFAULT_WEDDING_SETTINGS },
       roles: [...DEFAULT_WEDDING_ROLES],
       events: [...DEFAULT_WEDDING_EVENTS],
-      gallery: [...DEFAULT_HERO_POLAROIDS],
+      gallery: [],
       messages: [],
       entourage: []
     }
@@ -45,6 +45,7 @@ export default defineEventHandler(async (event): Promise<PublicSitePayload> => {
     supabase
       .from('gallery_images')
       .select('id, media_asset_id, image_url, title, caption, category, rotation_deg, is_published, sort_order')
+      .in('category', GALLERY_CATEGORIES)
       .eq('is_published', true)
       .order('sort_order', { ascending: true }),
     supabase
@@ -58,10 +59,6 @@ export default defineEventHandler(async (event): Promise<PublicSitePayload> => {
 
   const roles = rolesRes.data && rolesRes.data.length > 0 ? rolesRes.data : [...DEFAULT_WEDDING_ROLES]
   const events = eventsRes.data && eventsRes.data.length > 0 ? eventsRes.data : [...DEFAULT_WEDDING_EVENTS]
-
-  const dbGallery = galleryRes.data || []
-  const hasHeroPolaroids = dbGallery.some((img: any) => img.category === 'hero_polaroid')
-  const gallery = hasHeroPolaroids ? dbGallery : [...DEFAULT_HERO_POLAROIDS, ...dbGallery]
 
   // Only the list published in the dashboard belongs on the public invitation.
   const entourage: PublicEntourageEntry[] = settings.entourage_list
@@ -81,7 +78,7 @@ export default defineEventHandler(async (event): Promise<PublicSitePayload> => {
     settings,
     roles,
     events,
-    gallery,
+    gallery: galleryRes.data || [],
     messages: messagesRes.data || [],
     entourage
   }

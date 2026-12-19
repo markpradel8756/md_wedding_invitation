@@ -1,3 +1,4 @@
+import { GALLERY_CATEGORIES } from '~/types/wedding'
 import { z } from 'zod'
 import { requireAdminUser } from '~/server/utils/adminAuth'
 import { requireSupabaseAdmin } from '~/server/utils/supabase'
@@ -5,7 +6,7 @@ import { requireSupabaseAdmin } from '~/server/utils/supabase'
 const updateGallerySchema = z.object({
   title: z.string().trim().max(120).nullable().optional(),
   caption: z.string().trim().max(300).nullable().optional(),
-  category: z.enum(['hero_polaroid', 'gallery', 'love_story']).optional(),
+  category: z.enum(GALLERY_CATEGORIES).optional(),
   rotation_deg: z.number().min(-15).max(15).optional(),
   is_published: z.boolean().optional(),
   sort_order: z.number().int().min(0).max(999).optional()

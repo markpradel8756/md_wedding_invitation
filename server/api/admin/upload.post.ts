@@ -1,3 +1,4 @@
+import { GALLERY_CATEGORIES } from '~/types/wedding'
 import { requireAdminUser } from '~/server/utils/adminAuth'
 import { logActivity } from '~/server/utils/rsvpHelpers'
 import { requireSupabaseAdmin } from '~/server/utils/supabase'
@@ -40,6 +41,10 @@ export default defineEventHandler(async (event) => {
   const mimeType = (filePart.type || '').toLowerCase()
   const isAudio = assetTypeRaw === 'audio'
 
+  if (!isAudio && !GALLERY_CATEGORIES.some(value => value === category)) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid photo category.' })
+  }
+
   if (isAudio) {
     if (!ALLOWED_AUDIO_MIMES.has(mimeType)) {
       throw createError({
@@ -69,7 +74,7 @@ export default defineEventHandler(async (event) => {
     .slice(0, 80)
 
   const bucketName = isAudio ? 'wedding-audio' : 'wedding-photos'
-  const folder = isAudio ? 'music' : category === 'hero_polaroid' ? 'hero' : 'gallery'
+  const folder = isAudio ? 'music' : 'gallery'
   const storagePath = `${folder}/${Date.now()}-${safeBaseName}`
 
   const { error: uploadErr } = await supabase.storage
@@ -125,7 +130,7 @@ export default defineEventHandler(async (event) => {
         updated_by: admin.id
       })
       .eq('singleton_key', 'primary')
-  } else if (['hero_polaroid', 'gallery', 'love_story'].includes(category)) {
+  } else {
     const { data: insertedGallery } = await supabase
       .from('gallery_images')
       .insert({

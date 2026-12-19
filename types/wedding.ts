@@ -3,7 +3,8 @@ export type RoleResponseStatus = 'not_applicable' | 'pending' | 'accepted' | 'de
 export type InvitationStatus = 'pending' | 'submitted' | 'reopened'
 export type AdminRole = 'super_admin' | 'admin'
 export type EventType = 'ceremony' | 'reception' | 'program'
-export type GalleryCategory = 'hero_polaroid' | 'gallery' | 'love_story'
+export const GALLERY_CATEGORIES = ['gallery', 'love_story'] as const
+export type GalleryCategory = typeof GALLERY_CATEGORIES[number]
 
 export interface DressCodeConfig {
   title: string

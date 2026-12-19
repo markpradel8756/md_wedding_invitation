@@ -22,7 +22,7 @@ A full-stack, vintage scrapbook-style wedding invitation and RSVP web applicatio
 ## Key Features
 
 - **Interactive Opening Experience:** Personalized `M&D` loading animation followed by a clickable burnt orange envelope sealed with an embossed champagne `M&D` wax seal that unseals, unfolds its flap to reveal the floral liner, and raises the ivory wedding invitation card.
-- **Vintage Scrapbook Hero & Stationery:** Overlapping rotated Polaroids with translucent washi tape, arched ivory invitation card crowned with a burnt orange satin ribbon bow, floral-lined burnt orange envelope, Save the Date keepsake, and bespoke watercolor rose arrangements.
+- **Vintage Scrapbook Hero & Stationery:** Arched ivory invitation card crowned with a burnt orange satin ribbon bow, floral-lined burnt orange envelope, Save the Date keepsake, and bespoke watercolor rose arrangements.
 - **Interactive Spinning Vinyl Music Player:** Click the vinyl record (`Click Me!`) to play/pause music with spinning animation, mute/volume controls, automatic pause when the browser tab becomes inactive, and admin audio upload support.
 - **Live Wedding Countdown:** Real-time Days, Hours, Minutes, and Seconds targeting `May 11, 2027` (`Asia/Manila`) with configurable exact ceremony time.
 - **Personalized Entourage & Champagne Personal Note:** Personalized `/invite/<code>` links displaying role-specific messages (all 12 wedding roles including Usher/Usherette, Best Man, Maid of Honor, Principal/Secondary Sponsors, Custom Roles, etc.) and the vintage scalloped champagne personal invitation note.
@@ -30,7 +30,7 @@ A full-stack, vintage scrapbook-style wedding invitation and RSVP web applicatio
 - **Secure Couple Admin Dashboard (`/admin`):**
   - Real-time KPI overview & audit activity logs.
   - Full guest & family group CRUD, role assignments, unique unguessable code generation, personalized link copy, **invitation preview**, **downloadable PNG/SVG QR codes**, RSVP reopen/reset, **CSV import**, and **CSV & Excel (`.xlsx`) export**.
-  - Live editors for wedding dates/times/venues/TBA flags, RSVP deadlines, personal & entourage messages, wedding roles, dress code, love story, FAQs, section visibility, wedding events/program/maps, couple hero Polaroids & photo gallery (Supabase Storage), background music upload (Supabase Storage), and guest message moderation.
+  - Live editors for wedding dates/times/venues/TBA flags, RSVP deadlines, personal & entourage messages, wedding roles, dress code, love story, FAQs, section visibility, wedding events/program/maps, photo gallery (Supabase Storage), background music upload (Supabase Storage), and guest message moderation.
 
 ---
 
@@ -121,7 +121,7 @@ RSVP_SESSION_SECRET=your-generated-rsvp-session-secret
    - `RSVP_SESSION_SECRET`
 4. Click **Deploy**.
 5. Visit `https://your-domain.com/admin/setup` to complete initial administrator onboarding (if not already done locally against the same Supabase project).
-6. In **Admin → Events, Photos & Music**, upload Mark & Desiree's real engagement photos (replacing the temporary hero Polaroid placeholders) and your wedding audio track.
+6. In **Admin → Events, Photos & Music**, upload Mark & Desiree's real engagement photos to the gallery and your wedding audio track.
 
 ---
 
