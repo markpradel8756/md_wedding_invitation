@@ -8,16 +8,16 @@ const groups = computed(() => groupEntourage(props.entries))
 </script>
 
 <template>
-  <section id="entourage" class="mx-auto max-w-4xl px-4 py-12 text-center sm:px-6 sm:py-16">
+  <section id="entourage" class="mx-auto max-w-4xl scroll-mt-20 px-4 py-12 text-center sm:px-6 sm:py-16">
     <div class="paper-ivory relative overflow-hidden rounded-2xl px-6 py-12 sm:px-12">
       <div class="pointer-events-none absolute inset-3 rounded-xl border border-champagne" />
       <img src="/images/floral-corner-ivory.jpg" alt="" class="watercolor-multiply absolute -left-2 -top-2 w-28 opacity-75 sm:w-36" />
       <div class="relative">
         <Users class="mx-auto h-6 w-6 text-burnt-orange" aria-hidden="true" />
         <p class="mt-2 font-heading text-xs font-bold uppercase tracking-[0.3em] text-rust">Standing Beside Us</p>
-        <h1 class="mt-1 text-balance font-heading text-3xl font-semibold text-navy sm:text-4xl">
+        <h2 class="mt-1 text-balance font-heading text-3xl font-semibold text-navy sm:text-4xl">
           Wedding Entourage &amp; Assignments
-        </h1>
+        </h2>
         <WeddingBotanicalDivider tone="rust" class="my-3" />
         <dl v-if="groups.length" class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div

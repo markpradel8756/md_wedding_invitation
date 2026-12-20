@@ -15,7 +15,7 @@ const navLinks = computed(() => {
   ]
   const vis = props.visibility
   if (vis.ceremony_details || vis.reception_details) items.push({ label: 'Venues', href: '#details' })
-  if (vis.entourage) items.push({ label: 'Entourage', href: '/entourage' })
+  if (vis.entourage) items.push({ label: 'Entourage', href: '#entourage' })
   if (vis.gallery) items.push({ label: 'Gallery', href: '#gallery' })
   items.push({ label: 'Countdown', href: '#countdown' })
   if (vis.dress_code) items.push({ label: 'Attire', href: '#color-palette' })
@@ -41,16 +41,15 @@ const navLinks = computed(() => {
 
       <!-- Desktop Links -->
       <div class="hidden items-center gap-4 xl:flex">
-        <NuxtLink
+        <a
           v-for="link in navLinks"
           :key="link.href"
-          :to="link.href"
-          :external="link.href.startsWith('#')"
+          :href="link.href"
           class="font-heading text-sm font-medium uppercase tracking-[0.18em] transition"
           :class="link.href === '#rsvp' ? 'rounded-full bg-burnt-orange px-4 py-1.5 text-ivory hover:bg-rust' : 'text-ivory/85 hover:text-champagne'"
         >
           {{ link.label }}
-        </NuxtLink>
+        </a>
 
         <NuxtLink
           to="/admin"
@@ -80,16 +79,15 @@ const navLinks = computed(() => {
       class="max-h-[75dvh] overflow-y-auto border-t border-champagne/20 bg-navy-deep px-6 py-4 xl:hidden"
     >
       <div class="flex flex-col gap-3">
-        <NuxtLink
+        <a
           v-for="link in navLinks"
           :key="link.href"
-          :to="link.href"
-          :external="link.href.startsWith('#')"
+          :href="link.href"
           class="font-heading text-base uppercase tracking-[0.18em] text-ivory/90"
           @click="mobileOpen = false"
         >
           {{ link.label }}
-        </NuxtLink>
+        </a>
         <NuxtLink
           to="/admin"
           class="mt-2 inline-flex items-center gap-2 border-t border-champagne/20 pt-3 font-heading text-xs uppercase tracking-[0.2em] text-champagne/80"

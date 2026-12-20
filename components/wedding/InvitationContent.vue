@@ -41,6 +41,7 @@ const invitation = computed(() => props.initialInvitation || verified.value)
       :events="site.events"
       :gallery="site.gallery"
       :messages="site.messages"
+      :entourage="site.entourage"
     />
 
     <WeddingRsvpSection
