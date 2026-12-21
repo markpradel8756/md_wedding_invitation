@@ -25,6 +25,8 @@ const isPreview = useRoute().query.preview === '1'
 const preferenceKey = 'wedding:music'
 
 // A temporary pause while away must not change the listener's choice.
+// Music stays strictly silent until the guest opens the letter or clicks Play.
+let unlockedByUser = false
 let wantsMusic: boolean | null = null
 let playbackId = 0
 let starting = false
@@ -44,12 +46,9 @@ function restoreMusic() {
   if (isPreview) return
   try {
     const saved = JSON.parse(localStorage.getItem(preferenceKey) || 'null')
-    if (typeof saved?.playing !== 'boolean') return
-    wantsMusic = saved.playing
-    if (Number.isFinite(saved.volume) && saved.volume >= 0 && saved.volume <= 1) {
+    if (Number.isFinite(saved?.volume) && saved.volume >= 0 && saved.volume <= 1) {
       volume.value = saved.volume
     }
-    isMuted.value = saved.muted === true
   } catch {
     // Keep the normal envelope opening behavior without saved preferences.
   }
@@ -128,7 +127,7 @@ function stopSynth() {
 }
 
 async function resumeMusic() {
-  if (!wantsMusic || document.hidden || isPlaying.value || starting) return
+  if (!unlockedByUser || !wantsMusic || document.hidden || isPlaying.value || starting) return
   const id = ++playbackId
   starting = true
   try {
@@ -147,6 +146,7 @@ async function resumeMusic() {
 }
 
 function openWithMusic() {
+  unlockedByUser = true
   wantsMusic = true
   if (isMuted.value) {
     isMuted.value = false
@@ -160,6 +160,7 @@ function openWithMusic() {
 }
 
 function togglePlay() {
+  unlockedByUser = true
   wantsMusic = !isPlaying.value
   rememberMusic()
   if (wantsMusic) void resumeMusic()
