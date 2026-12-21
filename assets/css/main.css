@@ -8,13 +8,13 @@
     background-color: #192F4F;
     color: #F8F5EB;
     font-family: 'Lora', Georgia, serif;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     background-color: #192F4F;
     color: #F8F5EB;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
