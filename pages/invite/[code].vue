@@ -118,9 +118,9 @@ async function onRsvpSubmitted(updated: VerifiedInvitationPayload) {
         <p class="mt-1.5 font-heading text-xs font-semibold tracking-[0.24em] text-burnt-orange-light">
           #TheRightMarkForDesiree
         </p>
-        <div class="mt-5 flex items-center justify-center gap-3 text-xs text-champagne/65">
-          <span class="inline-flex items-center gap-1">
-            <Heart class="h-3.5 w-3.5 text-burnt-orange" /> Together, Forever Begins.
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-3 text-xs text-champagne/65">
+          <span class="inline-flex flex-wrap items-center justify-center gap-1">
+            Made by Mark Gabriel Pradel with <Heart class="h-3.5 w-3.5 text-burnt-orange" /> for Mark &amp; Desiree
           </span>
           <span>•</span>
           <NuxtLink to="/admin" class="inline-flex items-center gap-1 hover:text-champagne">

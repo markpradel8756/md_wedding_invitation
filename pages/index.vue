@@ -53,8 +53,8 @@ useHead(() => ({
         </p>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs text-champagne/65">
-          <span class="inline-flex items-center gap-1">
-            Crafted with <Heart class="h-3.5 w-3.5 text-burnt-orange" /> for Mark &amp; Desiree
+          <span class="inline-flex flex-wrap items-center justify-center gap-1">
+            Made by Mark Gabriel Pradel with <Heart class="h-3.5 w-3.5 text-burnt-orange" /> for Mark &amp; Desiree
           </span>
           <span>•</span>
           <NuxtLink
