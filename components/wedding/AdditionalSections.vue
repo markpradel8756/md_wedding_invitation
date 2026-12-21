@@ -121,29 +121,39 @@ function formatMessageDate(iso: string) {
             }"
             @click="lightboxImage = photo"
           >
-            <!-- Watercolor Floral Corner Accents on Every Photo -->
-            <img
-              src="/images/floral-corner-transparent.png"
-              alt=""
+            <!-- Watercolor Floral Corner Accents on Every Photo (living breeze sway, never flips on hover) -->
+            <div
               aria-hidden="true"
-              class="pointer-events-none absolute z-20 select-none drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)] transition-transform duration-500 group-hover:scale-105"
+              class="pointer-events-none absolute z-20 select-none"
               :class="
                 idx % 2 === 0
                   ? '-left-6 -top-6 w-24 sm:-left-7 sm:-top-7 sm:w-28'
                   : '-right-6 -top-6 w-24 -scale-x-100 sm:-right-7 sm:-top-7 sm:w-28'
               "
-            />
-            <img
-              src="/images/floral-corner-transparent.png"
-              alt=""
+            >
+              <img
+                src="/images/floral-corner-transparent.png"
+                alt=""
+                class="animate-floral-live w-full drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)]"
+                :style="{ animationDelay: `${(idx % 4) * -1.3}s` }"
+              />
+            </div>
+            <div
               aria-hidden="true"
-              class="pointer-events-none absolute z-20 select-none drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)] transition-transform duration-500 group-hover:scale-105"
+              class="pointer-events-none absolute z-20 select-none"
               :class="
                 idx % 2 === 0
                   ? '-bottom-5 -right-5 w-20 rotate-180 sm:-bottom-6 sm:-right-6 sm:w-24'
                   : '-bottom-5 -left-5 w-20 -scale-y-100 sm:-bottom-6 sm:-left-6 sm:w-24'
               "
-            />
+            >
+              <img
+                src="/images/floral-corner-transparent.png"
+                alt=""
+                class="animate-floral-live-alt w-full drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)]"
+                :style="{ animationDelay: `${(idx % 4) * -1.7 - 0.8}s` }"
+              />
+            </div>
 
             <div class="relative z-10 aspect-square overflow-hidden bg-champagne/25">
               <img
@@ -170,18 +180,26 @@ function formatMessageDate(iso: string) {
           @click.self="lightboxImage = null"
         >
           <div class="relative max-w-2xl rounded-lg bg-ivory p-3 pb-8 shadow-2xl">
-            <img
-              src="/images/floral-corner-transparent.png"
-              alt=""
+            <div
               aria-hidden="true"
-              class="pointer-events-none absolute -left-7 -top-7 z-20 w-28 select-none drop-shadow-[0_6px_14px_rgba(8,16,30,0.5)] sm:-left-9 sm:-top-9 sm:w-36"
-            />
-            <img
-              src="/images/floral-corner-transparent.png"
-              alt=""
+              class="pointer-events-none absolute -left-7 -top-7 z-20 w-28 select-none sm:-left-9 sm:-top-9 sm:w-36"
+            >
+              <img
+                src="/images/floral-corner-transparent.png"
+                alt=""
+                class="animate-floral-live w-full drop-shadow-[0_6px_14px_rgba(8,16,30,0.5)]"
+              />
+            </div>
+            <div
               aria-hidden="true"
-              class="pointer-events-none absolute -bottom-7 -right-7 z-20 w-24 rotate-180 select-none drop-shadow-[0_6px_14px_rgba(8,16,30,0.5)] sm:-bottom-8 sm:-right-8 sm:w-32"
-            />
+              class="pointer-events-none absolute -bottom-7 -right-7 z-20 w-24 rotate-180 select-none sm:-bottom-8 sm:-right-8 sm:w-32"
+            >
+              <img
+                src="/images/floral-corner-transparent.png"
+                alt=""
+                class="animate-floral-live-alt w-full drop-shadow-[0_6px_14px_rgba(8,16,30,0.5)]"
+              />
+            </div>
             <button
               type="button"
               class="absolute -right-3 -top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-rust text-ivory shadow-lg hover:bg-burnt-orange"
@@ -226,28 +244,38 @@ function formatMessageDate(iso: string) {
             />
             <!-- Watercolor Floral Corner Accents on Every Story Picture -->
             <template v-if="chapter.image_url">
-              <img
-                src="/images/floral-corner-transparent.png"
-                alt=""
+              <div
                 aria-hidden="true"
-                class="pointer-events-none absolute z-20 select-none drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)]"
+                class="pointer-events-none absolute z-20 select-none"
                 :class="
                   idx % 2 === 0
                     ? '-left-6 -top-6 w-24 sm:-left-7 sm:-top-7 sm:w-28'
                     : '-right-6 -top-6 w-24 -scale-x-100 sm:-right-7 sm:-top-7 sm:w-28'
                 "
-              />
-              <img
-                src="/images/floral-corner-transparent.png"
-                alt=""
+              >
+                <img
+                  src="/images/floral-corner-transparent.png"
+                  alt=""
+                  class="animate-floral-live w-full drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)]"
+                  :style="{ animationDelay: `${(idx % 3) * -1.4}s` }"
+                />
+              </div>
+              <div
                 aria-hidden="true"
-                class="pointer-events-none absolute z-20 select-none drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)]"
+                class="pointer-events-none absolute z-20 select-none"
                 :class="
                   idx % 2 === 0
                     ? '-bottom-5 -right-5 w-20 rotate-180 sm:-bottom-6 sm:-right-6 sm:w-24'
                     : '-bottom-5 -left-5 w-20 -scale-y-100 sm:-bottom-6 sm:-left-6 sm:w-24'
                 "
-              />
+              >
+                <img
+                  src="/images/floral-corner-transparent.png"
+                  alt=""
+                  class="animate-floral-live-alt w-full drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)]"
+                  :style="{ animationDelay: `${(idx % 3) * -1.8 - 0.9}s` }"
+                />
+              </div>
             </template>
             <div v-if="chapter.image_url" class="relative z-10 aspect-square overflow-hidden bg-champagne/25">
               <img

@@ -185,6 +185,49 @@
   @apply inline-flex items-center justify-center gap-2 rounded-full border border-champagne/70 bg-transparent px-5 py-2.5 font-heading text-sm font-semibold tracking-wide text-ivory transition-all duration-200 hover:border-ivory hover:bg-ivory/10 focus:outline-none focus:ring-2 focus:ring-champagne;
 }
 
+/* Gentle living botanical sway for photo corner flowers */
+@keyframes floral-breeze {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  28% {
+    transform: rotate(2.4deg) scale(1.02);
+  }
+  56% {
+    transform: rotate(-1.6deg) scale(0.995);
+  }
+  80% {
+    transform: rotate(1.3deg) scale(1.012);
+  }
+}
+
+@keyframes floral-breeze-alt {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  32% {
+    transform: rotate(-2.2deg) scale(1.018);
+  }
+  64% {
+    transform: rotate(1.8deg) scale(0.994);
+  }
+  84% {
+    transform: rotate(-1.1deg) scale(1.01);
+  }
+}
+
+.animate-floral-live {
+  transform-origin: 18% 18%;
+  animation: floral-breeze 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-floral-live-alt {
+  transform-origin: 18% 18%;
+  animation: floral-breeze-alt 6.9s ease-in-out infinite;
+  will-change: transform;
+}
+
 /* Reduced-Motion Accessibility Support */
 @media (prefers-reduced-motion: reduce) {
   html {
