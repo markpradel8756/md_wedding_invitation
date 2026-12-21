@@ -31,7 +31,6 @@ const groups = ref<AdminInvitationGroup[]>([])
 const loading = ref(true)
 const search = ref('')
 const statusFilter = ref('all')
-const roleFilter = ref('all')
 const sortBy = ref('created_desc')
 const toast = ref<string | null>(null)
 
@@ -89,7 +88,6 @@ async function loadGroups() {
       query: {
         search: search.value || undefined,
         status: statusFilter.value,
-        role: roleFilter.value,
         sort: sortBy.value
       }
     })
@@ -99,7 +97,7 @@ async function loadGroups() {
   }
 }
 
-watch([statusFilter, roleFilter, sortBy], loadGroups)
+watch([statusFilter, sortBy], loadGroups)
 
 let searchDebounce: ReturnType<typeof setTimeout> | null = null
 watch(search, () => {
@@ -322,10 +320,6 @@ async function handleCsvImport() {
   }
 }
 
-function isCustomRoleSelected(roleId: string) {
-  return props.roles.find((r) => r.id === roleId)?.is_custom_role || false
-}
-
 onMounted(loadGroups)
 </script>
 
@@ -340,54 +334,56 @@ onMounted(loadGroups)
     </div>
 
     <!-- Action Bar -->
-    <div class="rounded-2xl border border-champagne bg-ivory p-5 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-5">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 class="font-heading text-xl font-semibold text-navy">Guest &amp; Invitation Management</h2>
           <p class="font-body text-xs text-navy/70">
-            Manage families, reserved seats, wedding roles, unique codes, QR codes, and RSVP status.
+            Manage families, reserved seats, unique invitation codes, QR codes, and RSVP status.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="btn-rust py-2 text-xs" @click="openCreateModal">
+        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <button type="button" class="btn-rust w-full justify-center py-2.5 text-xs sm:w-auto sm:py-2" @click="openCreateModal">
             <UserPlus class="h-3.5 w-3.5" />
             <span>Add Invitation Group</span>
           </button>
 
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-navy/25 bg-ivory-cream px-4 py-2 font-heading text-xs font-semibold text-navy transition hover:border-rust hover:text-rust"
-            @click="
-              showImportModal = true;
-              importResult = null;
-              importError = null
-            "
-          >
-            <Upload class="h-3.5 w-3.5" />
-            <span>Import CSV</span>
-          </button>
+          <div class="grid grid-cols-3 gap-2 sm:flex sm:items-center">
+            <button
+              type="button"
+              class="inline-flex items-center justify-center gap-1 rounded-full border border-navy/25 bg-ivory-cream px-2.5 py-2 font-heading text-[11px] font-semibold text-navy transition hover:border-rust hover:text-rust sm:gap-1.5 sm:px-4 sm:text-xs"
+              @click="
+                showImportModal = true;
+                importResult = null;
+                importError = null
+              "
+            >
+              <Upload class="h-3.5 w-3.5 shrink-0" />
+              <span class="truncate">Import</span>
+            </button>
 
-          <a
-            href="/api/admin/guests/export?format=csv"
-            class="inline-flex items-center gap-1.5 rounded-full border border-navy/25 bg-ivory-cream px-4 py-2 font-heading text-xs font-semibold text-navy transition hover:border-rust hover:text-rust"
-          >
-            <Download class="h-3.5 w-3.5" />
-            <span>Export CSV</span>
-          </a>
+            <a
+              href="/api/admin/guests/export?format=csv"
+              class="inline-flex items-center justify-center gap-1 rounded-full border border-navy/25 bg-ivory-cream px-2.5 py-2 font-heading text-[11px] font-semibold text-navy transition hover:border-rust hover:text-rust sm:gap-1.5 sm:px-4 sm:text-xs"
+            >
+              <Download class="h-3.5 w-3.5 shrink-0" />
+              <span class="truncate">CSV</span>
+            </a>
 
-          <a
-            href="/api/admin/guests/export?format=xlsx"
-            class="inline-flex items-center gap-1.5 rounded-full border border-navy/25 bg-ivory-cream px-4 py-2 font-heading text-xs font-semibold text-navy transition hover:border-rust hover:text-rust"
-          >
-            <FileSpreadsheet class="h-3.5 w-3.5" />
-            <span>Export Excel</span>
-          </a>
+            <a
+              href="/api/admin/guests/export?format=xlsx"
+              class="inline-flex items-center justify-center gap-1 rounded-full border border-navy/25 bg-ivory-cream px-2.5 py-2 font-heading text-[11px] font-semibold text-navy transition hover:border-rust hover:text-rust sm:gap-1.5 sm:px-4 sm:text-xs"
+            >
+              <FileSpreadsheet class="h-3.5 w-3.5 shrink-0" />
+              <span class="truncate">Excel</span>
+            </a>
+          </div>
         </div>
       </div>
 
       <!-- Search, Filters & Sort -->
-      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div class="relative">
           <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-navy/45" />
           <input
@@ -406,15 +402,6 @@ onMounted(loadGroups)
           <option value="pending">Pending</option>
           <option value="submitted">Submitted</option>
           <option value="reopened">Reopened</option>
-        </select>
-
-        <select
-          v-model="roleFilter"
-          class="rounded-xl border border-champagne-dark bg-ivory-cream px-3 py-2 text-xs text-navy"
-        >
-          <option value="all">All Wedding Roles</option>
-          <option value="entourage">All Entourage Roles</option>
-          <option v-for="r in roles" :key="r.id" :value="r.slug">{{ r.name }}</option>
         </select>
 
         <select
@@ -453,12 +440,12 @@ onMounted(loadGroups)
       <div
         v-for="grp in groups"
         :key="grp.id"
-        class="rounded-2xl border border-champagne bg-ivory p-5 shadow-sm"
+        class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-5"
       >
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-champagne/70 pb-4">
-          <div>
+        <div class="flex flex-col gap-3 border-b border-champagne/70 pb-4 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="font-display text-xl font-semibold text-navy">{{ grp.group_name }}</h3>
+              <h3 class="break-words font-display text-lg font-semibold text-navy sm:text-xl">{{ grp.group_name }}</h3>
               <span
                 class="rounded-full px-2.5 py-0.5 font-heading text-[11px] font-bold uppercase tracking-wider"
                 :class="{
@@ -469,12 +456,12 @@ onMounted(loadGroups)
               >
                 {{ grp.invitation.status }}
               </span>
-              <span class="rounded-full border border-champagne-dark bg-ivory-cream px-2.5 py-0.5 font-mono text-xs font-semibold text-navy">
+              <span class="rounded-full border border-champagne-dark bg-ivory-cream px-2.5 py-0.5 font-mono text-[11px] font-semibold text-navy sm:text-xs">
                 {{ grp.invitation.invitation_code }}
               </span>
             </div>
 
-            <p class="mt-1 font-body text-xs text-navy/70">
+            <p class="mt-1.5 font-body text-xs text-navy/70">
               {{ grp.reserved_seats }} reserved seat(s) • {{ grp.guests.length }} named guest(s)
               <span v-if="grp.household_label"> • {{ grp.household_label }}</span>
               <span v-if="grp.invitation.view_count > 0"> • Opened {{ grp.invitation.view_count }}x</span>
@@ -561,33 +548,49 @@ onMounted(loadGroups)
           </div>
         </div>
 
-        <!-- Guests Inside Group -->
-        <div class="mt-3 overflow-x-auto">
-          <table class="w-full min-w-[540px] text-left text-xs">
+        <!-- Mobile Stacked Guest Cards (No Horizontal Scrolling Needed) -->
+        <div class="mt-3 space-y-2.5 md:hidden">
+          <div
+            v-for="g in grp.guests"
+            :key="g.id"
+            class="rounded-xl border border-champagne/70 bg-ivory-cream p-3 text-xs"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-navy">{{ g.full_name }}</span>
+              <span
+                class="rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize"
+                :class="{
+                  'bg-burnt-orange/15 text-burnt-orange': g.rsvp_response?.attendance_status === 'attending',
+                  'bg-rust/15 text-rust': g.rsvp_response?.attendance_status === 'declined',
+                  'bg-champagne/40 text-navy/70': !g.rsvp_response || g.rsvp_response.attendance_status === 'pending'
+                }"
+              >
+                {{ g.rsvp_response?.attendance_status || 'pending' }}
+              </span>
+            </div>
+
+            <p
+              v-if="[g.email, g.phone, g.dietary_notes].filter(Boolean).length > 0"
+              class="mt-1.5 break-words text-[11px] text-navy/70"
+            >
+              {{ [g.email, g.phone, g.dietary_notes].filter(Boolean).join(' • ') }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Desktop Guests Table -->
+        <div class="mt-3 hidden overflow-x-auto md:block">
+          <table class="w-full min-w-[460px] text-left text-xs">
             <thead>
               <tr class="border-b border-champagne/60 font-heading uppercase tracking-wider text-navy/60">
                 <th class="py-2 pr-3">Guest Name</th>
-                <th class="py-2 pr-3">Wedding Role</th>
                 <th class="py-2 pr-3">Attendance</th>
-                <th class="py-2 pr-3">Role Response</th>
                 <th class="py-2">Contact / Notes</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-champagne/40 text-navy">
               <tr v-for="g in grp.guests" :key="g.id">
                 <td class="py-2.5 pr-3 font-semibold">{{ g.full_name }}</td>
-                <td class="py-2.5 pr-3">
-                  <span
-                    class="rounded-full px-2 py-0.5 text-[11px] font-medium"
-                    :class="
-                      g.role_assignment?.is_entourage
-                        ? 'bg-burnt-orange/15 text-rust'
-                        : 'bg-champagne/40 text-navy/80'
-                    "
-                  >
-                    {{ g.role_assignment?.custom_role_title || g.role_assignment?.role_name || 'Regular Guest' }}
-                  </span>
-                </td>
                 <td class="py-2.5 pr-3">
                   <span
                     class="font-semibold capitalize"
@@ -599,12 +602,6 @@ onMounted(loadGroups)
                   >
                     {{ g.rsvp_response?.attendance_status || 'pending' }}
                   </span>
-                </td>
-                <td class="py-2.5 pr-3 capitalize">
-                  <span v-if="g.role_assignment?.is_entourage">
-                    {{ g.rsvp_response?.role_response || g.role_assignment.role_status }}
-                  </span>
-                  <span v-else class="text-navy/45">—</span>
                 </td>
                 <td class="py-2.5 text-navy/70">
                   {{ [g.email, g.phone, g.dietary_notes].filter(Boolean).join(' • ') || '—' }}
@@ -620,12 +617,12 @@ onMounted(loadGroups)
     <Teleport to="body">
       <div
         v-if="showModal"
-        class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy-deep/80 p-4 backdrop-blur-sm"
+        class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-navy-deep/80 p-3 backdrop-blur-sm sm:p-4"
         @click.self="showModal = false"
       >
-        <div class="paper-ivory my-8 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-6 sm:p-8">
-          <div class="flex items-center justify-between border-b border-champagne pb-4">
-            <h3 class="font-display text-2xl font-semibold text-navy">
+        <div class="paper-ivory my-4 max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-2xl p-4 sm:my-8 sm:p-8">
+          <div class="flex items-center justify-between border-b border-champagne pb-3.5 sm:pb-4">
+            <h3 class="font-display text-xl font-semibold text-navy sm:text-2xl">
               {{ editingGroupId ? 'Edit Invitation Group' : 'New Invitation Group' }}
             </h3>
             <button type="button" class="text-navy/60 hover:text-rust" @click="showModal = false">
@@ -766,12 +763,12 @@ onMounted(loadGroups)
 
             <div>
               <label class="block font-heading text-xs font-bold uppercase tracking-wider text-navy">
-                Personal Invitation Note Override (Optional)
+                Personal Note for This Guest (Optional)
               </label>
               <textarea
                 v-model="draft.personalMessageOverride"
                 rows="3"
-                placeholder="Leave blank to use the default champagne personal message for entourage invitations."
+                placeholder="Optional custom note shown only on this guest’s personalized invitation."
                 class="mt-1 w-full rounded-xl border border-champagne-dark bg-ivory-cream p-3 text-xs text-navy"
               />
             </div>
@@ -780,15 +777,15 @@ onMounted(loadGroups)
               {{ modalError }}
             </p>
 
-            <div class="flex justify-end gap-3 pt-2">
+            <div class="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end sm:gap-3">
               <button
                 type="button"
-                class="rounded-full border border-navy/25 px-5 py-2.5 font-heading text-xs font-semibold text-navy"
+                class="w-full rounded-full border border-navy/25 px-5 py-2.5 font-heading text-xs font-semibold text-navy sm:w-auto"
                 @click="showModal = false"
               >
                 Cancel
               </button>
-              <button type="submit" class="btn-rust py-2.5 text-xs" :disabled="savingGroup">
+              <button type="submit" class="btn-rust w-full justify-center py-2.5 text-xs sm:w-auto" :disabled="savingGroup">
                 {{ savingGroup ? 'Saving...' : editingGroupId ? 'Update Group' : 'Create Invitation' }}
               </button>
             </div>
@@ -850,17 +847,17 @@ onMounted(loadGroups)
             </ul>
           </div>
 
-          <div class="mt-5 flex justify-end gap-2">
+          <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button
               type="button"
-              class="rounded-full border border-navy/25 px-4 py-2 text-xs font-semibold text-navy"
+              class="w-full rounded-full border border-navy/25 px-4 py-2 text-xs font-semibold text-navy sm:w-auto"
               @click="showImportModal = false"
             >
               Close
             </button>
             <button
               type="button"
-              class="btn-rust py-2 text-xs"
+              class="btn-rust w-full justify-center py-2 text-xs sm:w-auto"
               :disabled="importing"
               @click="handleCsvImport"
             >

@@ -65,11 +65,11 @@ async function logout() {
 }
 
 const tabs = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'guests', label: 'Guests & Invitations', icon: Users },
-  { id: 'settings', label: 'Website & Roles', icon: Settings },
-  { id: 'media', label: 'Events, Photos & Music', icon: ImageIcon },
-  { id: 'messages', label: 'Guest Messages', icon: MessageSquareHeart }
+  { id: 'overview', label: 'Overview', shortLabel: 'Overview', icon: LayoutDashboard },
+  { id: 'guests', label: 'Guests & Invitations', shortLabel: 'Guests', icon: Users },
+  { id: 'settings', label: 'Settings & Entourage', shortLabel: 'Settings', icon: Settings },
+  { id: 'media', label: 'Photos, Music & Gifts', shortLabel: 'Media', icon: ImageIcon },
+  { id: 'messages', label: 'Guest Messages', shortLabel: 'Messages', icon: MessageSquareHeart }
 ] as const
 
 onMounted(loadDashboardCore)
@@ -78,60 +78,60 @@ onMounted(loadDashboardCore)
 <template>
   <div class="min-h-screen bg-ivory-warm text-navy">
     <!-- Top Navy Admin Bar -->
-    <header class="border-b border-champagne/30 bg-navy text-ivory shadow-md">
-      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-full border border-champagne/60 bg-navy-deep font-display text-sm text-champagne">
+    <header class="sticky top-0 z-30 border-b border-champagne/30 bg-navy text-ivory shadow-md">
+      <div class="mx-auto flex max-w-7xl flex-col gap-3 px-3.5 py-3.5 sm:px-6 md:flex-row md:items-center md:justify-between md:py-4">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-champagne/60 bg-navy-deep font-display text-xs text-champagne sm:h-10 sm:w-10 sm:text-sm">
             M&amp;D
           </div>
-          <div>
-            <h1 class="font-display text-lg font-semibold leading-tight text-ivory">
-              Mark &amp; Desiree • Admin Dashboard
+          <div class="min-w-0">
+            <h1 class="truncate font-display text-base font-semibold leading-tight text-ivory sm:text-lg">
+              Mark &amp; Desiree • Admin
             </h1>
-            <p class="font-body text-xs text-champagne/85">
+            <p class="truncate font-body text-[11px] text-champagne/85 sm:text-xs">
               Signed in as {{ status?.admin?.full_name || status?.admin?.email }}
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="grid grid-cols-3 gap-2 md:flex md:items-center md:gap-2.5">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-champagne/40 px-3.5 py-1.5 text-xs font-semibold text-champagne transition hover:border-ivory hover:text-ivory"
+            class="inline-flex items-center justify-center gap-1.5 rounded-full border border-champagne/40 px-2.5 py-1.5 text-[11px] font-semibold text-champagne transition hover:border-ivory hover:text-ivory sm:px-3.5 sm:text-xs"
             @click="loadDashboardCore"
           >
-            <RefreshCw class="h-3.5 w-3.5" />
+            <RefreshCw class="h-3.5 w-3.5 shrink-0" />
             <span>Refresh</span>
           </button>
 
           <NuxtLink
             to="/"
             target="_blank"
-            class="inline-flex items-center gap-1.5 rounded-full bg-burnt-orange px-3.5 py-1.5 text-xs font-semibold text-ivory transition hover:bg-rust"
+            class="inline-flex items-center justify-center gap-1.5 rounded-full bg-burnt-orange px-2.5 py-1.5 text-[11px] font-semibold text-ivory transition hover:bg-rust sm:px-3.5 sm:text-xs"
           >
-            <span>View Live Site</span>
-            <ExternalLink class="h-3.5 w-3.5" />
+            <span class="truncate">Live Site</span>
+            <ExternalLink class="h-3.5 w-3.5 shrink-0" />
           </NuxtLink>
 
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-champagne/35 px-3.5 py-1.5 text-xs font-semibold text-ivory/85 hover:border-burnt-orange hover:text-burnt-orange-light"
+            class="inline-flex items-center justify-center gap-1.5 rounded-full border border-champagne/35 px-2.5 py-1.5 text-[11px] font-semibold text-ivory/85 hover:border-burnt-orange hover:text-burnt-orange-light sm:px-3.5 sm:text-xs"
             @click="logout"
           >
-            <LogOut class="h-3.5 w-3.5" />
+            <LogOut class="h-3.5 w-3.5 shrink-0" />
             <span>Sign Out</span>
           </button>
         </div>
       </div>
 
-      <!-- Tab Bar -->
-      <div class="mx-auto max-w-7xl overflow-x-auto px-4 sm:px-6">
-        <div class="flex gap-1">
+      <!-- Tab Bar: All 5 tabs visible on mobile (compact icon + label grid), full horizontal tabs on desktop -->
+      <div class="mx-auto max-w-7xl border-t border-champagne/15 px-1.5 sm:px-6 md:border-t-0">
+        <div class="grid grid-cols-5 md:flex md:gap-1">
           <button
             v-for="tab in tabs"
             :key="tab.id"
             type="button"
-            class="inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 font-heading text-sm font-semibold transition"
+            class="flex flex-col items-center justify-center gap-1 border-b-2 px-1 py-2.5 font-heading text-[11px] font-semibold transition md:shrink-0 md:flex-row md:gap-2 md:px-4 md:py-3 md:text-sm"
             :class="
               activeTab === tab.id
                 ? 'border-burnt-orange text-ivory'
@@ -139,15 +139,16 @@ onMounted(loadDashboardCore)
             "
             @click="activeTab = tab.id"
           >
-            <component :is="tab.icon" class="h-4 w-4" />
-            <span>{{ tab.label }}</span>
+            <component :is="tab.icon" class="h-4 w-4 shrink-0" />
+            <span class="md:hidden">{{ tab.shortLabel }}</span>
+            <span class="hidden md:inline">{{ tab.label }}</span>
           </button>
         </div>
       </div>
     </header>
 
     <!-- Dashboard Workspace -->
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <main class="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8">
       <div v-if="loading && !overviewData" class="rounded-2xl border border-champagne bg-ivory p-12 text-center text-sm text-navy/70">
         Loading wedding dashboard...
       </div>

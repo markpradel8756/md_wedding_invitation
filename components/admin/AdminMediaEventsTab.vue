@@ -364,7 +364,7 @@ onMounted(loadData)
     Loading events, photos, and music...
   </div>
 
-  <div v-else class="space-y-8">
+  <div v-else class="space-y-6 sm:space-y-8">
     <div v-if="notice" class="rounded-xl bg-burnt-orange px-4 py-3 text-xs font-semibold text-ivory shadow">
       {{ notice }}
     </div>
@@ -373,29 +373,30 @@ onMounted(loadData)
     </div>
 
     <!-- 1. Couple Photographs & Gallery Uploader -->
-    <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+    <div class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-6">
       <div class="flex items-center gap-2">
         <ImageIcon class="h-5 w-5 text-burnt-orange" />
         <h2 class="font-heading text-xl font-semibold text-navy">Wedding Photos</h2>
       </div>
       <p class="mt-1 font-body text-xs text-navy/70">
-        Upload photos for the gallery or love story.
+        Upload photos directly to the Couple’s Photo Gallery.
       </p>
 
-      <div class="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-champagne-dark bg-ivory-cream p-4 sm:grid-cols-2 lg:grid-cols-5">
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="text-xs text-navy lg:col-span-2" @change="onPhotoChange" />
-        <input v-model="photoCaption" type="text" placeholder="Photo Caption" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy" />
-        <select v-model="photoCategory" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy">
-          <option value="gallery">Photo Gallery</option>
-          <option value="love_story">Love Story</option>
-        </select>
-        <button type="button" class="btn-rust py-2 text-xs" :disabled="uploadingPhoto" @click="uploadPhoto">
+      <div class="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-champagne-dark bg-ivory-cream p-3.5 sm:grid-cols-2 sm:p-4 lg:grid-cols-4">
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/avif"
+          class="w-full max-w-full overflow-hidden text-xs text-navy file:mr-2 file:rounded-lg file:border-0 file:bg-champagne/70 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-navy sm:col-span-2 lg:col-span-2"
+          @change="onPhotoChange"
+        />
+        <input v-model="photoCaption" type="text" placeholder="Photo Caption" class="w-full rounded-lg border border-champagne bg-ivory px-3 py-2 text-xs text-navy sm:py-1.5" />
+        <button type="button" class="btn-rust w-full justify-center py-2 text-xs" :disabled="uploadingPhoto" @click="uploadPhoto">
           <Upload class="h-3.5 w-3.5" />
           <span>{{ uploadingPhoto ? 'Uploading...' : 'Upload Photo' }}</span>
         </button>
       </div>
 
-      <div v-if="gallery.length > 0" class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div v-if="gallery.length > 0" class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         <div v-for="img in gallery" :key="img.id" class="rounded-xl border border-champagne bg-ivory-cream p-2.5">
           <div class="aspect-square overflow-hidden rounded-lg bg-champagne/25">
             <img :src="img.image_url" :alt="img.caption || 'Wedding photo'" class="h-full w-full object-cover" />
@@ -415,27 +416,27 @@ onMounted(loadData)
     </div>
 
     <!-- 2. Background Music (Vinyl Record Player) -->
-    <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+    <div class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-6">
       <div class="flex items-center gap-2">
         <Music class="h-5 w-5 text-burnt-orange" />
         <h2 class="font-heading text-xl font-semibold text-navy">Vinyl Background Music</h2>
       </div>
       <p class="mt-1 font-body text-xs text-navy/70">
-        Upload an MP3, WAV, M4A, or OGG track you have permission to use. It plays only when guests click the vinyl record.
+        Upload an MP3, WAV, M4A, or OGG track you have permission to use. It plays when guests open the invitation or tap the vinyl record.
       </p>
 
-      <div v-if="settings?.background_music_url" class="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-champagne bg-champagne/25 p-4">
-        <div class="flex-1">
-          <p class="text-xs font-bold text-navy">{{ settings.background_music_title }}</p>
-          <p class="text-[11px] text-navy/70">{{ settings.background_music_artist }}</p>
+      <div v-if="settings?.background_music_url" class="mt-4 flex flex-col gap-3 rounded-xl border border-champagne bg-champagne/25 p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:p-4">
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-xs font-bold text-navy">{{ settings.background_music_title }}</p>
+          <p class="truncate text-[11px] text-navy/70">{{ settings.background_music_artist }}</p>
         </div>
-        <audio :src="settings.background_music_url" controls class="h-9" />
-        <button type="button" class="text-xs font-semibold text-rust underline" @click="clearBackgroundMusic">
+        <audio :src="settings.background_music_url" controls class="h-9 w-full sm:w-auto" />
+        <button type="button" class="self-start text-xs font-semibold text-rust underline sm:self-center" @click="clearBackgroundMusic">
           Remove Track
         </button>
       </div>
 
-      <div class="mt-4 space-y-3 rounded-xl border border-champagne-dark bg-ivory-cream p-4">
+      <div class="mt-4 space-y-3 rounded-xl border border-champagne-dark bg-ivory-cream p-3.5 sm:p-4">
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
@@ -445,7 +446,7 @@ onMounted(loadData)
               v-model="audioTitle"
               type="text"
               placeholder="e.g., A Thousand Years"
-              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
+              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-2 text-xs text-navy sm:py-1.5"
             />
           </div>
           <div>
@@ -456,31 +457,38 @@ onMounted(loadData)
               v-model="audioArtist"
               type="text"
               placeholder="e.g., Christina Perri"
-              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
+              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-2 text-xs text-navy sm:py-1.5"
             />
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <input type="file" accept="audio/*" class="min-w-0 flex-1 text-xs text-navy" @change="onAudioChange" />
-          <button
-            type="button"
-            class="rounded-full border border-navy/25 bg-ivory px-4 py-2 text-xs font-semibold text-navy transition hover:border-navy/50"
-            :disabled="savingAudioMeta"
-            @click="saveAudioMetadata"
-          >
-            {{ savingAudioMeta ? 'Saving...' : 'Save Credits' }}
-          </button>
-          <button type="button" class="btn-rust py-2 text-xs" :disabled="uploadingAudio" @click="uploadAudio">
-            <Upload class="h-3.5 w-3.5" />
-            <span>{{ uploadingAudio ? 'Uploading...' : 'Upload Audio' }}</span>
-          </button>
+        <div class="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <input
+            type="file"
+            accept="audio/*"
+            class="w-full max-w-full overflow-hidden text-xs text-navy file:mr-2 file:rounded-lg file:border-0 file:bg-champagne/70 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-navy sm:min-w-0 sm:flex-1"
+            @change="onAudioChange"
+          />
+          <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            <button
+              type="button"
+              class="rounded-full border border-navy/25 bg-ivory px-4 py-2 text-xs font-semibold text-navy transition hover:border-navy/50"
+              :disabled="savingAudioMeta"
+              @click="saveAudioMetadata"
+            >
+              {{ savingAudioMeta ? 'Saving...' : 'Save Credits' }}
+            </button>
+            <button type="button" class="btn-rust justify-center py-2 text-xs" :disabled="uploadingAudio" @click="uploadAudio">
+              <Upload class="h-3.5 w-3.5" />
+              <span>{{ uploadingAudio ? 'Uploading...' : 'Upload Audio' }}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- 3. Monetary Gift & QR Code -->
-    <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+    <div class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-6">
       <div class="flex items-center gap-2">
         <Gift class="h-5 w-5 text-burnt-orange" />
         <h2 class="font-heading text-xl font-semibold text-navy">Monetary Gift &amp; QR Code</h2>
@@ -492,16 +500,16 @@ onMounted(loadData)
       <!-- Current QR Preview -->
       <div
         v-if="giftForm.qr_image_url"
-        class="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-champagne bg-champagne/25 p-4"
+        class="mt-4 flex flex-col items-center gap-3 rounded-xl border border-champagne bg-champagne/25 p-4 text-center sm:flex-row sm:text-left"
       >
-        <div class="h-28 w-28 overflow-hidden rounded-lg border border-champagne bg-white p-1.5">
+        <div class="h-28 w-28 shrink-0 overflow-hidden rounded-lg border border-champagne bg-white p-1.5">
           <img
             :src="giftForm.qr_image_url"
             alt="Monetary Gift QR Code Preview"
             class="h-full w-full object-contain"
           />
         </div>
-        <div class="flex-1 min-w-[180px]">
+        <div class="min-w-0 flex-1">
           <p class="text-xs font-bold text-navy">
             {{ giftForm.bank_or_wallet_label || 'Active Gift QR Code' }}
           </p>
@@ -522,17 +530,17 @@ onMounted(loadData)
       </div>
 
       <!-- QR Upload & Details Form -->
-      <div class="mt-4 space-y-3 rounded-xl border border-champagne-dark bg-ivory-cream p-4">
-        <div class="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-champagne-dark bg-ivory p-3">
+      <div class="mt-4 space-y-3 rounded-xl border border-champagne-dark bg-ivory-cream p-3.5 sm:p-4">
+        <div class="flex flex-col gap-2.5 rounded-lg border border-dashed border-champagne-dark bg-ivory p-3 sm:flex-row sm:items-center sm:gap-3">
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/avif"
-            class="min-w-0 flex-1 text-xs text-navy"
+            class="w-full max-w-full overflow-hidden text-xs text-navy file:mr-2 file:rounded-lg file:border-0 file:bg-champagne/70 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-navy sm:min-w-0 sm:flex-1"
             @change="onGiftQrChange"
           />
           <button
             type="button"
-            class="btn-rust py-2 text-xs"
+            class="btn-rust w-full justify-center py-2 text-xs sm:w-auto"
             :disabled="uploadingGiftQr"
             @click="uploadGiftQr"
           >
@@ -627,7 +635,7 @@ onMounted(loadData)
         <div class="flex justify-end pt-1">
           <button
             type="button"
-            class="rounded-full bg-navy px-5 py-2 text-xs font-semibold text-ivory transition hover:bg-rust"
+            class="w-full rounded-full bg-navy px-5 py-2.5 text-xs font-semibold text-ivory transition hover:bg-rust sm:w-auto sm:py-2"
             :disabled="savingGift"
             @click="saveMonetaryGift()"
           >
@@ -638,31 +646,31 @@ onMounted(loadData)
     </div>
 
     <!-- 4. Ceremony, Reception, Wedding Program & Venue Maps -->
-    <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+    <div class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-6">
       <div class="flex items-center gap-2">
         <Calendar class="h-5 w-5 text-burnt-orange" />
         <h2 class="font-heading text-xl font-semibold text-navy">Ceremony, Reception, Program &amp; Maps</h2>
       </div>
 
       <div class="mt-4 space-y-3">
-        <div v-for="ev in events" :key="ev.id" class="rounded-xl border border-champagne bg-ivory-cream p-4 space-y-2.5">
+        <div v-for="ev in events" :key="ev.id" class="space-y-2.5 rounded-xl border border-champagne bg-ivory-cream p-3.5 sm:p-4">
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-4">
-            <select v-model="ev.event_type" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy">
+            <select v-model="ev.event_type" class="w-full rounded-lg border border-champagne bg-ivory px-2.5 py-2 text-xs text-navy sm:py-1.5">
               <option value="ceremony">Ceremony</option>
               <option value="reception">Reception</option>
               <option value="program">Program Timeline</option>
             </select>
-            <input v-model="ev.title" type="text" placeholder="Title" class="rounded-lg border border-champagne-dark bg-ivory px-2.5 py-1.5 text-xs font-semibold text-navy" />
-            <input v-model="ev.event_time" type="text" placeholder="Time (e.g., 3:00 PM)" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy" />
-            <input v-model="ev.venue_name" type="text" placeholder="Venue Name" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy" />
+            <input v-model="ev.title" type="text" placeholder="Title" class="w-full rounded-lg border border-champagne-dark bg-ivory px-2.5 py-2 text-xs font-semibold text-navy sm:py-1.5" />
+            <input v-model="ev.event_time" type="text" placeholder="Time (e.g., 3:00 PM)" class="w-full rounded-lg border border-champagne bg-ivory px-2.5 py-2 text-xs text-navy sm:py-1.5" />
+            <input v-model="ev.venue_name" type="text" placeholder="Venue Name" class="w-full rounded-lg border border-champagne bg-ivory px-2.5 py-2 text-xs text-navy sm:py-1.5" />
           </div>
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <input v-model="ev.venue_address" type="text" placeholder="Venue Address" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy" />
-            <input v-model="ev.map_url" type="url" placeholder="Google Maps Directions URL (https://...)" class="rounded-lg border border-champagne bg-ivory px-2.5 py-1.5 text-xs text-navy" />
+            <input v-model="ev.venue_address" type="text" placeholder="Venue Address" class="w-full rounded-lg border border-champagne bg-ivory px-2.5 py-2 text-xs text-navy sm:py-1.5" />
+            <input v-model="ev.map_url" type="url" placeholder="Google Maps Directions URL (https://...)" class="w-full rounded-lg border border-champagne bg-ivory px-2.5 py-2 text-xs text-navy sm:py-1.5" />
           </div>
           <textarea v-model="ev.description" rows="2" placeholder="Description" class="w-full rounded-lg border border-champagne bg-ivory p-2 text-xs text-navy" />
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex gap-4 text-xs text-navy">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap gap-4 text-xs text-navy">
               <label class="inline-flex items-center gap-1.5">
                 <input v-model="ev.is_tba" type="checkbox" class="accent-rust" />
                 Mark as TBA
@@ -673,7 +681,7 @@ onMounted(loadData)
               </label>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" class="rounded-full bg-navy px-3.5 py-1 text-xs font-semibold text-ivory hover:bg-rust" @click="saveEvent(ev)">
+              <button type="button" class="flex-1 rounded-full bg-navy px-4 py-1.5 text-xs font-semibold text-ivory hover:bg-rust sm:flex-none sm:px-3.5 sm:py-1" @click="saveEvent(ev)">
                 Save Event
               </button>
               <button type="button" class="rounded-full border border-rust/40 p-1.5 text-rust hover:bg-rust hover:text-ivory" @click="deleteEvent(ev.id)">
@@ -685,17 +693,17 @@ onMounted(loadData)
       </div>
 
       <!-- Add New Event / Program Item -->
-      <div class="mt-5 rounded-xl border border-dashed border-champagne-dark bg-champagne/20 p-4 space-y-2.5">
+      <div class="mt-5 space-y-2.5 rounded-xl border border-dashed border-champagne-dark bg-champagne/20 p-3.5 sm:p-4">
         <p class="font-heading text-xs font-bold uppercase tracking-wider text-rust">Add Program Item or Venue Detail</p>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-4">
-          <select v-model="newEvent.event_type" class="rounded-lg border border-champagne-dark bg-ivory px-2.5 py-1.5 text-xs text-navy">
+          <select v-model="newEvent.event_type" class="w-full rounded-lg border border-champagne-dark bg-ivory px-2.5 py-2 text-xs text-navy sm:py-1.5">
             <option value="program">Program Item</option>
             <option value="ceremony">Ceremony</option>
             <option value="reception">Reception</option>
           </select>
-          <input v-model="newEvent.title" type="text" placeholder="Title (e.g., Processional)" class="rounded-lg border border-champagne-dark bg-ivory px-2.5 py-1.5 text-xs text-navy" />
-          <input v-model="newEvent.event_time" type="text" placeholder="Time (e.g., 4:00 PM)" class="rounded-lg border border-champagne-dark bg-ivory px-2.5 py-1.5 text-xs text-navy" />
-          <button type="button" class="btn-rust py-1.5 text-xs" @click="createEvent">
+          <input v-model="newEvent.title" type="text" placeholder="Title (e.g., Processional)" class="w-full rounded-lg border border-champagne-dark bg-ivory px-2.5 py-2 text-xs text-navy sm:py-1.5" />
+          <input v-model="newEvent.event_time" type="text" placeholder="Time (e.g., 4:00 PM)" class="w-full rounded-lg border border-champagne-dark bg-ivory px-2.5 py-2 text-xs text-navy sm:py-1.5" />
+          <button type="button" class="btn-rust w-full justify-center py-2 text-xs sm:py-1.5" @click="createEvent">
             <Plus class="h-3.5 w-3.5" /> Add Item
           </button>
         </div>

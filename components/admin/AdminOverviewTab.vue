@@ -76,9 +76,7 @@ const statCards = computed(() => [
   { label: 'Confirmed Attendees', value: props.stats.confirmed_attendees, sub: 'Joyfully accepting', accent: 'text-burnt-orange' },
   { label: 'Declined Attendees', value: props.stats.declined_attendees, sub: 'Respectfully declining', accent: 'text-rust' },
   { label: 'Pending Responses', value: props.stats.pending_responses, sub: 'Awaiting reply', accent: 'text-navy/75' },
-  { label: 'RSVP Completion', value: `${props.stats.rsvp_completion_percentage}%`, sub: `${props.stats.submitted_invitations} / ${props.stats.total_invitations} invitations`, accent: 'text-burnt-orange' },
-  { label: 'Accepted Wedding Roles', value: props.stats.accepted_wedding_roles, sub: `${props.stats.pending_wedding_roles} pending`, accent: 'text-burnt-orange' },
-  { label: 'Declined Wedding Roles', value: props.stats.declined_wedding_roles, sub: 'Entourage roles declined', accent: 'text-rust' }
+  { label: 'RSVP Completion', value: `${props.stats.rsvp_completion_percentage}%`, sub: `${props.stats.submitted_invitations} / ${props.stats.total_invitations} invitations`, accent: 'text-burnt-orange' }
 ])
 
 function formatDate(iso: string) {
@@ -96,26 +94,26 @@ function formatDate(iso: string) {
 </script>
 
 <template>
-  <div class="space-y-8">
+  <div class="space-y-6 sm:space-y-8">
     <!-- Real-Time KPI Grid -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
       <div
         v-for="card in statCards"
         :key="card.label"
-        class="rounded-2xl border border-champagne bg-ivory p-5 shadow-sm"
+        class="rounded-2xl border border-champagne bg-ivory p-3.5 shadow-sm sm:p-5"
       >
-        <p class="font-heading text-xs font-bold uppercase tracking-[0.18em] text-navy/65">
+        <p class="font-heading text-[11px] font-bold uppercase tracking-[0.14em] text-navy/65 sm:text-xs sm:tracking-[0.18em]">
           {{ card.label }}
         </p>
-        <p class="mt-2 font-display text-3xl font-semibold" :class="card.accent">
+        <p class="mt-1.5 font-display text-2xl font-semibold sm:mt-2 sm:text-3xl" :class="card.accent">
           {{ card.value }}
         </p>
-        <p class="mt-1 font-body text-xs text-navy/65">{{ card.sub }}</p>
+        <p class="mt-1 font-body text-[11px] text-navy/65 sm:text-xs">{{ card.sub }}</p>
       </div>
     </div>
 
     <!-- RSVP Completion Bar -->
-    <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+    <div class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="font-heading text-lg font-semibold text-navy">Overall RSVP Progress</h2>
@@ -135,9 +133,9 @@ function formatDate(iso: string) {
       </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
       <!-- Recent Guest Messages -->
-      <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+      <div class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-6">
         <div class="flex items-center gap-2">
           <MessageSquareHeart class="h-5 w-5 text-burnt-orange" />
           <h2 class="font-heading text-lg font-semibold text-navy">Recent Guest Messages</h2>
@@ -149,8 +147,8 @@ function formatDate(iso: string) {
             :key="msg.id"
             class="rounded-xl border border-champagne/70 bg-ivory-cream p-3.5"
           >
-            <p class="font-body text-sm italic text-navy/90">“{{ msg.message }}”</p>
-            <div class="mt-2 flex items-center justify-between text-xs text-navy/65">
+            <p class="break-words font-body text-sm italic text-navy/90">“{{ msg.message }}”</p>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs text-navy/65">
               <span class="font-semibold text-rust">{{ msg.author_name }}</span>
               <span>{{ formatDate(msg.created_at) }}</span>
             </div>
@@ -162,7 +160,7 @@ function formatDate(iso: string) {
       </div>
 
       <!-- Recent Activity Log -->
-      <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+      <div class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-6">
         <div class="flex items-center gap-2">
           <Activity class="h-5 w-5 text-burnt-orange" />
           <h2 class="font-heading text-lg font-semibold text-navy">Recent Activity</h2>
@@ -172,17 +170,17 @@ function formatDate(iso: string) {
           <div
             v-for="log in recentActivity"
             :key="log.id"
-            class="flex items-center justify-between gap-3 py-2.5 text-xs"
+            class="flex flex-col gap-1 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3"
           >
-            <div>
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="rounded bg-navy/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-navy">
                 {{ log.actor_type }}
               </span>
-              <span class="ml-2 font-semibold text-navy">
+              <span class="font-semibold text-navy">
                 {{ log.action.replace(/_/g, ' ') }}
               </span>
             </div>
-            <span class="shrink-0 text-navy/60">{{ formatDate(log.created_at) }}</span>
+            <span class="shrink-0 text-[11px] text-navy/60 sm:text-xs">{{ formatDate(log.created_at) }}</span>
           </div>
         </div>
         <p v-else class="mt-4 font-body text-sm italic text-navy/60">
@@ -194,7 +192,7 @@ function formatDate(iso: string) {
     <!-- Couple Admin Accounts Management (Super Admin) -->
     <div
       v-if="currentAdminRole === 'super_admin'"
-      class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm"
+      class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-6"
     >
       <div class="flex items-center gap-2">
         <ShieldPlus class="h-5 w-5 text-burnt-orange" />
@@ -208,9 +206,11 @@ function formatDate(iso: string) {
         <span
           v-for="a in admins"
           :key="a.id"
-          class="inline-flex items-center gap-2 rounded-full border border-champagne bg-ivory-cream px-3.5 py-1 text-xs text-navy"
+          class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 break-all rounded-xl border border-champagne bg-ivory-cream px-3 py-1.5 text-xs text-navy"
         >
-          <strong>{{ a.full_name }}</strong> ({{ a.email }}) — {{ a.role }}
+          <strong>{{ a.full_name }}</strong>
+          <span class="text-navy/75">({{ a.email }})</span>
+          <span class="rounded bg-champagne/50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-rust">{{ a.role }}</span>
         </span>
       </div>
 

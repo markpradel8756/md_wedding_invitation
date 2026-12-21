@@ -46,7 +46,7 @@ onMounted(loadMessages)
 </script>
 
 <template>
-  <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+  <div class="rounded-2xl border border-champagne bg-ivory p-4 shadow-sm sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="font-heading text-xl font-semibold text-navy">Guest Messages &amp; Wishes</h2>
@@ -66,27 +66,27 @@ onMounted(loadMessages)
       <p class="mt-2 font-body text-sm text-navy/70">No guest messages have been submitted yet.</p>
     </div>
 
-    <div v-else class="mt-6 space-y-4">
+    <div v-else class="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
       <div
         v-for="msg in messages"
         :key="msg.id"
-        class="rounded-xl border border-champagne bg-ivory-cream p-5"
+        class="rounded-xl border border-champagne bg-ivory-cream p-4 sm:p-5"
       >
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div class="flex-1">
-            <p class="font-body text-sm italic leading-relaxed text-navy">“{{ msg.message }}”</p>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <div class="min-w-0 flex-1">
+            <p class="break-words font-body text-sm italic leading-relaxed text-navy">“{{ msg.message }}”</p>
             <p class="mt-2 font-heading text-sm font-semibold text-rust">
               — {{ msg.author_name }}
-              <span v-if="msg.invitations?.invitation_code" class="ml-2 font-mono text-xs text-navy/55">
+              <span v-if="msg.invitations?.invitation_code" class="ml-1.5 font-mono text-xs text-navy/55">
                 ({{ msg.invitations.invitation_code }})
               </span>
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 border-t border-champagne/60 pt-3 sm:border-t-0 sm:pt-0">
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition"
+              class="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:py-1"
               :class="
                 msg.is_approved && msg.is_public
                   ? 'border-burnt-orange bg-burnt-orange text-ivory'
@@ -100,7 +100,7 @@ onMounted(loadMessages)
 
             <button
               type="button"
-              class="inline-flex items-center gap-1 rounded-full border border-champagne-dark bg-ivory px-3 py-1 text-xs font-semibold text-navy hover:border-navy"
+              class="inline-flex items-center gap-1 rounded-full border border-champagne-dark bg-ivory px-3 py-1.5 text-xs font-semibold text-navy hover:border-navy sm:py-1"
               @click="toggleField(msg, 'is_public')"
             >
               <Eye v-if="msg.is_public" class="h-3.5 w-3.5" />
@@ -110,7 +110,7 @@ onMounted(loadMessages)
 
             <button
               type="button"
-              class="rounded-full border border-rust/35 p-1.5 text-rust hover:bg-rust hover:text-ivory"
+              class="ml-auto rounded-full border border-rust/35 p-1.5 text-rust hover:bg-rust hover:text-ivory sm:ml-0"
               title="Delete message"
               @click="removeMessage(msg.id)"
             >
