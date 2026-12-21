@@ -19,26 +19,15 @@ const swatches = [
 <template>
   <section id="color-palette" class="relative py-12 sm:py-16">
     <div class="mx-auto max-w-4xl px-4 sm:px-6">
-      <div class="paper-ivory relative overflow-hidden rounded-2xl px-6 py-12 text-center sm:px-12 sm:py-16">
+      <div class="paper-ivory relative overflow-hidden rounded-2xl px-6 py-20 text-center sm:px-12 sm:py-24">
         <!-- Fine Double Stationery Border -->
         <div
           class="pointer-events-none absolute inset-3 rounded-xl border border-champagne/90"
           aria-hidden="true"
         />
 
-        <!-- Corner Watercolor Florals Matching Reference Stationery -->
-        <img
-          src="/images/floral-corner-ivory.jpg"
-          alt=""
-          aria-hidden="true"
-          class="watercolor-multiply absolute -left-2 -top-2 w-32 opacity-85 sm:w-44"
-        />
-        <img
-          src="/images/floral-corner-ivory.jpg"
-          alt=""
-          aria-hidden="true"
-          class="watercolor-multiply absolute -bottom-2 -right-2 w-32 rotate-180 opacity-85 sm:w-44"
-        />
+        <!-- Lush Four-Corner Watercolor Florals -->
+        <WeddingStationeryCornerFlorals size="lg" />
 
         <div class="relative z-10">
           <p class="font-heading text-xs font-semibold uppercase tracking-[0.34em] text-rust">

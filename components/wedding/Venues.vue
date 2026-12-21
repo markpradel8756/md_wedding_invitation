@@ -36,14 +36,20 @@ const venues = computed(() => {
       <article
         v-for="venue in venues"
         :key="venue.type"
-        class="paper-ivory arched-stationery relative overflow-hidden px-7 pb-10 pt-14 text-center sm:px-10"
+        class="paper-ivory arched-stationery relative overflow-hidden px-7 pb-16 pt-14 text-center sm:px-10 sm:pb-20"
       >
         <div class="arched-stationery pointer-events-none absolute inset-3 border border-champagne/90" />
         <img
           src="/images/floral-corner-ivory.jpg"
           alt=""
-          class="watercolor-multiply absolute -bottom-2 w-28 opacity-70"
-          :class="venue.type === 'ceremony' ? '-right-2 rotate-180' : '-left-2 -scale-y-100'"
+          aria-hidden="true"
+          class="watercolor-multiply absolute -bottom-3 -left-3 w-36 -scale-y-100 opacity-90 contrast-[1.06] saturate-[1.08] sm:w-44"
+        />
+        <img
+          src="/images/floral-corner-ivory.jpg"
+          alt=""
+          aria-hidden="true"
+          class="watercolor-multiply absolute -bottom-3 -right-3 w-36 rotate-180 opacity-90 contrast-[1.06] saturate-[1.08] sm:w-44"
         />
         <div class="relative z-10">
           <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-burnt-orange/15 text-rust">

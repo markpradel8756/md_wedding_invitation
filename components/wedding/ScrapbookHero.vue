@@ -83,18 +83,30 @@ const formattedDate = computed(() => formatWeddingDate(props.settings.wedding_da
               aria-hidden="true"
             />
 
-            <!-- Watercolor Floral Corner Accents Blended Seamlessly -->
+            <!-- Lush Watercolor Floral Corner Accents Blended Seamlessly -->
             <img
               src="/images/floral-corner-ivory.jpg"
               alt=""
               aria-hidden="true"
-              class="watercolor-multiply absolute -left-2 -top-2 w-28 opacity-75 sm:w-36"
+              class="watercolor-multiply absolute -left-3 -top-3 w-36 opacity-85 contrast-[1.06] saturate-[1.08] sm:w-44"
             />
             <img
               src="/images/floral-corner-ivory.jpg"
               alt=""
               aria-hidden="true"
-              class="watercolor-multiply absolute -bottom-2 -right-2 w-28 rotate-180 opacity-80 sm:w-36"
+              class="watercolor-multiply absolute -right-3 -top-3 w-36 -scale-x-100 opacity-85 contrast-[1.06] saturate-[1.08] sm:w-44"
+            />
+            <img
+              src="/images/floral-corner-ivory.jpg"
+              alt=""
+              aria-hidden="true"
+              class="watercolor-multiply absolute -bottom-3 -left-3 w-36 -scale-y-100 opacity-90 contrast-[1.06] saturate-[1.08] sm:w-44"
+            />
+            <img
+              src="/images/floral-corner-ivory.jpg"
+              alt=""
+              aria-hidden="true"
+              class="watercolor-multiply absolute -bottom-3 -right-3 w-36 rotate-180 opacity-90 contrast-[1.06] saturate-[1.08] sm:w-44"
             />
 
             <!-- Photorealistic Burnt Orange Satin Ribbon Bow Crown -->

@@ -27,7 +27,7 @@ const formattedFullDate = computed(
 
         <!-- Main Vintage Ivory Invitation Letter -->
         <article
-          class="paper-ivory relative overflow-hidden rounded-2xl px-6 py-12 text-center sm:px-14 sm:py-16"
+          class="paper-ivory relative overflow-hidden rounded-2xl px-6 py-20 text-center sm:px-14 sm:py-24"
         >
           <!-- Double delicate champagne stationery frame -->
           <div
@@ -39,19 +39,8 @@ const formattedFullDate = computed(
             aria-hidden="true"
           />
 
-          <!-- Seamless Watercolor Corner Roses -->
-          <img
-            src="/images/floral-corner-ivory.jpg"
-            alt=""
-            aria-hidden="true"
-            class="watercolor-multiply absolute -left-2 -top-2 w-28 opacity-80 sm:w-40"
-          />
-          <img
-            src="/images/floral-corner-ivory.jpg"
-            alt=""
-            aria-hidden="true"
-            class="watercolor-multiply absolute -bottom-2 -right-2 w-28 rotate-180 opacity-80 sm:w-40"
-          />
+          <!-- Lush Four-Corner Watercolor Roses -->
+          <WeddingStationeryCornerFlorals size="lg" />
 
           <div class="relative z-10 mx-auto max-w-2xl">
             <!-- Opening Epigraph -->

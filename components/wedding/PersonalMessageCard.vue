@@ -25,25 +25,14 @@ const messageParagraphs = computed(() => {
       <!-- Vintage Champagne Scalloped Personal Note Card (shown when a custom personal note is set) -->
       <div class="relative mx-auto max-w-3xl px-2">
         <div
-          class="paper-champagne scalloped-card relative overflow-hidden px-6 py-10 sm:px-12 sm:py-14"
+          class="paper-champagne scalloped-card relative overflow-hidden px-6 py-16 sm:px-12 sm:py-20"
         >
           <div
             class="pointer-events-none absolute inset-3.5 rounded-xl border border-navy/20"
             aria-hidden="true"
           />
 
-          <img
-            src="/images/floral-corner-ivory.jpg"
-            alt=""
-            aria-hidden="true"
-            class="watercolor-multiply absolute -left-3 -top-3 w-28 opacity-75 sm:w-36"
-          />
-          <img
-            src="/images/floral-corner-ivory.jpg"
-            alt=""
-            aria-hidden="true"
-            class="watercolor-multiply absolute -bottom-3 -right-3 w-28 rotate-180 opacity-75 sm:w-36"
-          />
+          <WeddingStationeryCornerFlorals size="md" />
 
           <div class="relative z-10 mx-auto max-w-2xl">
             <div class="text-center">

@@ -110,7 +110,7 @@ function isTbaName(name: string): boolean {
       />
 
       <!-- Main Heirloom Wedding Program Folio -->
-      <div class="paper-ivory relative overflow-hidden rounded-2xl px-5 py-12 sm:px-12 sm:py-16">
+      <div class="paper-ivory relative overflow-hidden rounded-2xl px-5 py-20 sm:px-12 sm:py-24">
         <!-- Double Archival Hairline Border -->
         <div
           class="pointer-events-none absolute inset-3 rounded-xl border border-champagne/90"
@@ -121,19 +121,8 @@ function isTbaName(name: string): boolean {
           aria-hidden="true"
         />
 
-        <!-- Seamless Watercolor Rose Corners -->
-        <img
-          src="/images/floral-corner-ivory.jpg"
-          alt=""
-          aria-hidden="true"
-          class="watercolor-multiply absolute -left-3 -top-3 w-28 opacity-80 sm:w-44"
-        />
-        <img
-          src="/images/floral-corner-ivory.jpg"
-          alt=""
-          aria-hidden="true"
-          class="watercolor-multiply absolute -bottom-3 -right-3 w-28 rotate-180 opacity-80 sm:w-44"
-        />
+        <!-- Lush Four-Corner Watercolor Rose Arrangements -->
+        <WeddingStationeryCornerFlorals size="lg" />
 
         <div class="relative z-10">
           <!-- Folio Masthead -->
