@@ -40,13 +40,15 @@ export default defineEventHandler(async (event) => {
 
   const normalizedCode = normalizeInvitationCode(parsed.data.invitationCode)
 
-  // Verify signed RSVP session from HttpOnly cookie OR signed verificationToken
-  // (Handles SSR personalized links `/invite/[code]` and in-app WebViews where Set-Cookie is not forwarded)
+  // Verify signed RSVP session from the current tab's verificationToken OR HttpOnly cookie
+  // Matching against normalizedCode ensures opening another invitation in a second tab never breaks this tab
   const sessionCookie = getCookie(event, 'md_rsvp_session')
+  const tokenSession = verifyRsvpSession(parsed.data.verificationToken || undefined, event)
+  const cookieSession = verifyRsvpSession(sessionCookie, event)
   const session =
-    verifyRsvpSession(sessionCookie, event) ||
-    verifyRsvpSession(parsed.data.verificationToken || undefined, event)
-  if (!session || session.invitationCode !== normalizedCode) {
+    (tokenSession && tokenSession.invitationCode === normalizedCode ? tokenSession : null) ||
+    (cookieSession && cookieSession.invitationCode === normalizedCode ? cookieSession : null)
+  if (!session) {
     throw createError({
       statusCode: 403,
       statusMessage: 'Your invitation verification session has expired. Please verify your invitation again.'
