@@ -99,7 +99,7 @@ function formatMessageDate(iso: string) {
   <div class="space-y-16 py-6 sm:space-y-24 [&>section]:scroll-mt-20">
     <!-- COUPLE'S PHOTO GALLERY -->
     <section v-if="vis.gallery && galleryPhotos.length > 0" id="gallery" class="relative overflow-x-clip">
-      <div class="mx-auto max-w-5xl px-6 sm:px-8">
+      <div class="mx-auto max-w-5xl px-8 sm:px-10">
         <div class="text-center">
           <p class="font-heading text-xs uppercase tracking-[0.34em] text-champagne">
             Captured Moments
@@ -110,7 +110,7 @@ function formatMessageDate(iso: string) {
           <WeddingBotanicalDivider tone="champagne" class="mt-2" />
         </div>
 
-        <div class="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-14 grid grid-cols-1 gap-12 sm:grid-cols-2 sm:gap-14 lg:grid-cols-3">
           <button
             v-for="(photo, idx) in galleryPhotos"
             :key="photo.id"
@@ -127,8 +127,8 @@ function formatMessageDate(iso: string) {
               class="pointer-events-none absolute z-20 select-none"
               :class="
                 idx % 2 === 0
-                  ? '-left-6 -top-6 w-24 sm:-left-7 sm:-top-7 sm:w-28'
-                  : '-right-6 -top-6 w-24 -scale-x-100 sm:-right-7 sm:-top-7 sm:w-28'
+                  ? '-left-9 -top-9 w-36 sm:-left-11 sm:-top-11 sm:w-44'
+                  : '-right-9 -top-9 w-36 -scale-x-100 sm:-right-11 sm:-top-11 sm:w-44'
               "
             >
               <img
@@ -143,8 +143,8 @@ function formatMessageDate(iso: string) {
               class="pointer-events-none absolute z-20 select-none"
               :class="
                 idx % 2 === 0
-                  ? '-bottom-5 -right-5 w-20 rotate-180 sm:-bottom-6 sm:-right-6 sm:w-24'
-                  : '-bottom-5 -left-5 w-20 -scale-y-100 sm:-bottom-6 sm:-left-6 sm:w-24'
+                  ? '-bottom-8 -right-8 w-32 rotate-180 sm:-bottom-9 sm:-right-9 sm:w-36'
+                  : '-bottom-8 -left-8 w-32 -scale-y-100 sm:-bottom-9 sm:-left-9 sm:w-36'
               "
             >
               <img
@@ -182,7 +182,7 @@ function formatMessageDate(iso: string) {
           <div class="relative max-w-2xl rounded-lg bg-ivory p-3 pb-8 shadow-2xl">
             <div
               aria-hidden="true"
-              class="pointer-events-none absolute -left-7 -top-7 z-20 w-28 select-none sm:-left-9 sm:-top-9 sm:w-36"
+              class="pointer-events-none absolute -left-10 -top-10 z-20 w-36 select-none sm:-left-12 sm:-top-12 sm:w-48"
             >
               <img
                 src="/images/floral-corner-transparent.png"
@@ -192,7 +192,7 @@ function formatMessageDate(iso: string) {
             </div>
             <div
               aria-hidden="true"
-              class="pointer-events-none absolute -bottom-7 -right-7 z-20 w-24 rotate-180 select-none sm:-bottom-8 sm:-right-8 sm:w-32"
+              class="pointer-events-none absolute -bottom-10 -right-10 z-20 w-32 rotate-180 select-none sm:-bottom-12 sm:-right-12 sm:w-44"
             >
               <img
                 src="/images/floral-corner-transparent.png"
