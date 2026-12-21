@@ -204,7 +204,7 @@ function isTbaName(name: string): boolean {
               >
                 <span class="h-px flex-1 bg-gradient-to-r from-transparent via-champagne-dark/70 to-champagne-dark" />
                 <span
-                  class="rounded-full border border-champagne-dark/80 bg-champagne/30 px-4 py-1 font-heading text-xs font-bold uppercase tracking-[0.26em] text-navy"
+                  class="rounded-full border border-champagne-dark/80 bg-champagne/30 px-5 py-1.5 font-display text-xs font-semibold uppercase tracking-[0.26em] text-navy sm:text-[13px]"
                 >
                   {{ section.label }}
                 </span>
@@ -236,7 +236,7 @@ function isTbaName(name: string): boolean {
 
                   <!-- Role Heading -->
                   <dt
-                    class="text-balance font-heading text-xs font-bold uppercase tracking-[0.26em] text-rust sm:text-[13px]"
+                    class="text-balance font-display text-[13px] font-semibold uppercase tracking-[0.22em] text-rust sm:text-[15px]"
                   >
                     {{ group.role }}
                   </dt>
@@ -251,12 +251,12 @@ function isTbaName(name: string): boolean {
                   <!-- Multi-Column Roster for Large Roles (e.g., 11 Ushers, 10 Usherettes) -->
                   <div
                     v-if="group.names.length >= 6"
-                    class="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3"
+                    class="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3"
                   >
                     <dd
                       v-for="(name, i) in group.names"
                       :key="i"
-                      class="min-w-0 break-words font-body text-sm text-navy/90"
+                      class="min-w-0 break-words font-script text-[24px] leading-snug text-navy sm:text-[26px]"
                     >
                       <span
                         v-if="isTbaName(name)"
@@ -269,16 +269,11 @@ function isTbaName(name: string): boolean {
                   </div>
 
                   <!-- Classic Centered Ceremonial Stack for Standard Roles -->
-                  <div v-else class="mt-1 space-y-1.5">
+                  <div v-else class="mt-1.5 space-y-1.5">
                     <dd
                       v-for="(name, i) in group.names"
                       :key="i"
-                      class="min-w-0 break-words"
-                      :class="
-                        group.chapter === 'family' || /maid of honor|best man/i.test(group.role)
-                          ? 'font-display text-[15px] font-medium text-navy sm:text-base'
-                          : 'font-body text-sm text-navy/90'
-                      "
+                      class="min-w-0 break-words font-script text-[26px] leading-snug text-navy sm:text-[30px]"
                     >
                       <span
                         v-if="isTbaName(name)"
