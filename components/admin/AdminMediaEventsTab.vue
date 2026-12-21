@@ -41,6 +41,7 @@ const audioFile = ref<File | null>(null)
 const audioTitle = ref('')
 const audioArtist = ref('')
 const uploadingAudio = ref(false)
+const savingAudioMeta = ref(false)
 
 function showNotice(msg: string) {
   notice.value = msg
@@ -236,6 +237,29 @@ async function uploadAudio() {
   }
 }
 
+async function saveAudioMetadata() {
+  savingAudioMeta.value = true
+  errorMsg.value = null
+  try {
+    const res = await $fetch<{ settings: WeddingSettings }>('/api/admin/settings', {
+      method: 'PUT',
+      body: {
+        background_music_title: audioTitle.value.trim() || 'Our Wedding Song',
+        background_music_artist: audioArtist.value.trim() || 'Mark & Desiree'
+      }
+    })
+    settings.value = res.settings
+    audioTitle.value = res.settings.background_music_title || ''
+    audioArtist.value = res.settings.background_music_artist || ''
+    showNotice('Saved song title and artist / music owner credit.')
+    emit('changed')
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || err?.message || 'Failed to save music credits.'
+  } finally {
+    savingAudioMeta.value = false
+  }
+}
+
 async function clearBackgroundMusic() {
   await $fetch('/api/admin/settings', {
     method: 'PUT',
@@ -325,13 +349,47 @@ onMounted(loadData)
         </button>
       </div>
 
-      <div class="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-champagne-dark bg-ivory-cream p-4 sm:grid-cols-4">
-        <input type="file" accept="audio/*" class="text-xs text-navy sm:col-span-2" @change="onAudioChange" />
-        <input v-model="audioTitle" type="text" placeholder="Song Title" class="rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy" />
-        <button type="button" class="btn-rust py-2 text-xs" :disabled="uploadingAudio" @click="uploadAudio">
-          <Upload class="h-3.5 w-3.5" />
-          <span>{{ uploadingAudio ? 'Uploading...' : 'Upload Audio' }}</span>
-        </button>
+      <div class="mt-4 space-y-3 rounded-xl border border-champagne-dark bg-ivory-cream p-4">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
+              Song Title
+            </label>
+            <input
+              v-model="audioTitle"
+              type="text"
+              placeholder="e.g., A Thousand Years"
+              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
+              Artist / Music Owner (Credit)
+            </label>
+            <input
+              v-model="audioArtist"
+              type="text"
+              placeholder="e.g., Christina Perri"
+              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <input type="file" accept="audio/*" class="min-w-0 flex-1 text-xs text-navy" @change="onAudioChange" />
+          <button
+            type="button"
+            class="rounded-full border border-navy/25 bg-ivory px-4 py-2 text-xs font-semibold text-navy transition hover:border-navy/50"
+            :disabled="savingAudioMeta"
+            @click="saveAudioMetadata"
+          >
+            {{ savingAudioMeta ? 'Saving...' : 'Save Credits' }}
+          </button>
+          <button type="button" class="btn-rust py-2 text-xs" :disabled="uploadingAudio" @click="uploadAudio">
+            <Upload class="h-3.5 w-3.5" />
+            <span>{{ uploadingAudio ? 'Uploading...' : 'Upload Audio' }}</span>
+          </button>
+        </div>
       </div>
     </div>
 
