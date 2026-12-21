@@ -98,8 +98,8 @@ function formatMessageDate(iso: string) {
 
   <div class="space-y-16 py-6 sm:space-y-24 [&>section]:scroll-mt-20">
     <!-- COUPLE'S PHOTO GALLERY -->
-    <section v-if="vis.gallery && galleryPhotos.length > 0" id="gallery" class="relative">
-      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+    <section v-if="vis.gallery && galleryPhotos.length > 0" id="gallery" class="relative overflow-x-clip">
+      <div class="mx-auto max-w-5xl px-6 sm:px-8">
         <div class="text-center">
           <p class="font-heading text-xs uppercase tracking-[0.34em] text-champagne">
             Captured Moments
@@ -110,7 +110,7 @@ function formatMessageDate(iso: string) {
           <WeddingBotanicalDivider tone="champagne" class="mt-2" />
         </div>
 
-        <div class="mt-10 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
           <button
             v-for="(photo, idx) in galleryPhotos"
             :key="photo.id"
@@ -121,7 +121,31 @@ function formatMessageDate(iso: string) {
             }"
             @click="lightboxImage = photo"
           >
-            <div class="aspect-square overflow-hidden bg-champagne/25">
+            <!-- Watercolor Floral Corner Accents on Every Photo -->
+            <img
+              src="/images/floral-corner-transparent.png"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute z-20 select-none drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)] transition-transform duration-500 group-hover:scale-105"
+              :class="
+                idx % 2 === 0
+                  ? '-left-6 -top-6 w-24 sm:-left-7 sm:-top-7 sm:w-28'
+                  : '-right-6 -top-6 w-24 -scale-x-100 sm:-right-7 sm:-top-7 sm:w-28'
+              "
+            />
+            <img
+              src="/images/floral-corner-transparent.png"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute z-20 select-none drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)] transition-transform duration-500 group-hover:scale-105"
+              :class="
+                idx % 2 === 0
+                  ? '-bottom-5 -right-5 w-20 rotate-180 sm:-bottom-6 sm:-right-6 sm:w-24'
+                  : '-bottom-5 -left-5 w-20 -scale-y-100 sm:-bottom-6 sm:-left-6 sm:w-24'
+              "
+            />
+
+            <div class="relative z-10 aspect-square overflow-hidden bg-champagne/25">
               <img
                 :src="photo.image_url"
                 :alt="photo.title || 'Mark and Desiree wedding gallery photo'"
@@ -129,7 +153,7 @@ function formatMessageDate(iso: string) {
                 loading="lazy"
               />
             </div>
-            <p class="mt-3 text-center font-handwriting text-xl text-navy">
+            <p class="relative z-10 mt-3 text-center font-handwriting text-xl text-navy">
               {{ photo.caption || photo.title || 'Mark & Desiree' }}
             </p>
           </button>
@@ -140,15 +164,27 @@ function formatMessageDate(iso: string) {
       <Teleport to="body">
         <div
           v-if="lightboxImage"
-          class="fixed inset-0 z-50 flex items-center justify-center bg-navy-deep/90 p-4 backdrop-blur-sm"
+          class="fixed inset-0 z-50 flex items-center justify-center bg-navy-deep/90 p-6 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           @click.self="lightboxImage = null"
         >
           <div class="relative max-w-2xl rounded-lg bg-ivory p-3 pb-8 shadow-2xl">
+            <img
+              src="/images/floral-corner-transparent.png"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute -left-7 -top-7 z-20 w-28 select-none drop-shadow-[0_6px_14px_rgba(8,16,30,0.5)] sm:-left-9 sm:-top-9 sm:w-36"
+            />
+            <img
+              src="/images/floral-corner-transparent.png"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute -bottom-7 -right-7 z-20 w-24 rotate-180 select-none drop-shadow-[0_6px_14px_rgba(8,16,30,0.5)] sm:-bottom-8 sm:-right-8 sm:w-32"
+            />
             <button
               type="button"
-              class="absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-full bg-rust text-ivory shadow-lg hover:bg-burnt-orange"
+              class="absolute -right-3 -top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-rust text-ivory shadow-lg hover:bg-burnt-orange"
               aria-label="Close photo preview"
               @click="lightboxImage = null"
             >
@@ -157,9 +193,9 @@ function formatMessageDate(iso: string) {
             <img
               :src="lightboxImage.image_url"
               :alt="lightboxImage.title || 'Couple photograph'"
-              class="max-h-[75vh] w-auto rounded-sm object-contain"
+              class="relative z-10 max-h-[75vh] w-auto rounded-sm object-contain"
             />
-            <p class="mt-3 text-center font-handwriting text-2xl text-navy">
+            <p class="relative z-10 mt-3 text-center font-handwriting text-2xl text-navy">
               {{ lightboxImage.caption || lightboxImage.title || 'Mark & Desiree' }}
             </p>
           </div>
@@ -168,8 +204,8 @@ function formatMessageDate(iso: string) {
     </section>
 
     <!-- OUR LOVE STORY -->
-    <section v-if="vis.love_story && settings.love_story.length > 0" id="love-story" class="relative">
-      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+    <section v-if="vis.love_story && settings.love_story.length > 0" id="love-story" class="relative overflow-x-clip">
+      <div class="mx-auto max-w-5xl px-6 sm:px-8">
         <div class="text-center">
           <h2 class="font-script text-5xl text-ivory sm:text-6xl">
             Our Love Story
@@ -177,7 +213,7 @@ function formatMessageDate(iso: string) {
           <WeddingBotanicalDivider tone="champagne" class="mt-2" />
         </div>
 
-        <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div class="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3">
           <article
             v-for="(chapter, idx) in settings.love_story"
             :key="idx"
@@ -185,17 +221,42 @@ function formatMessageDate(iso: string) {
             :class="idx % 2 === 0 ? '-rotate-1 hover:rotate-0' : 'rotate-1 hover:rotate-0'"
           >
             <span
-              class="washi-tape absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2"
+              class="washi-tape absolute -top-2.5 left-1/2 z-20 h-5 w-16 -translate-x-1/2"
               aria-hidden="true"
             />
-            <div v-if="chapter.image_url" class="aspect-square overflow-hidden bg-champagne/25">
+            <!-- Watercolor Floral Corner Accents on Every Story Picture -->
+            <template v-if="chapter.image_url">
+              <img
+                src="/images/floral-corner-transparent.png"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute z-20 select-none drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)]"
+                :class="
+                  idx % 2 === 0
+                    ? '-left-6 -top-6 w-24 sm:-left-7 sm:-top-7 sm:w-28'
+                    : '-right-6 -top-6 w-24 -scale-x-100 sm:-right-7 sm:-top-7 sm:w-28'
+                "
+              />
+              <img
+                src="/images/floral-corner-transparent.png"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute z-20 select-none drop-shadow-[0_6px_12px_rgba(8,16,30,0.45)]"
+                :class="
+                  idx % 2 === 0
+                    ? '-bottom-5 -right-5 w-20 rotate-180 sm:-bottom-6 sm:-right-6 sm:w-24'
+                    : '-bottom-5 -left-5 w-20 -scale-y-100 sm:-bottom-6 sm:-left-6 sm:w-24'
+                "
+              />
+            </template>
+            <div v-if="chapter.image_url" class="relative z-10 aspect-square overflow-hidden bg-champagne/25">
               <img
                 :src="chapter.image_url"
                 :alt="chapter.title"
                 class="h-full w-full object-cover transition duration-500 hover:scale-105"
               />
             </div>
-            <div class="mt-4 flex flex-1 flex-col text-center">
+            <div class="relative z-10 mt-4 flex flex-1 flex-col text-center">
               <span class="font-heading text-xs font-bold uppercase tracking-[0.26em] text-rust">
                 {{ chapter.year }}
               </span>
