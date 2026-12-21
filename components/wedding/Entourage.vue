@@ -204,7 +204,7 @@ function isTbaName(name: string): boolean {
               >
                 <span class="h-px flex-1 bg-gradient-to-r from-transparent via-champagne-dark/70 to-champagne-dark" />
                 <span
-                  class="rounded-full border border-champagne-dark/80 bg-champagne/30 px-5 py-1.5 font-display text-xs font-semibold uppercase tracking-[0.26em] text-navy sm:text-[13px]"
+                  class="rounded-full border border-champagne/60 bg-navy px-5 py-1.5 font-display text-xs font-semibold uppercase tracking-[0.26em] text-champagne sm:text-[13px]"
                 >
                   {{ section.label }}
                 </span>
