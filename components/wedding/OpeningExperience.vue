@@ -223,6 +223,7 @@ function openEnvelope() {
 
 function skipOpening() {
   if (activeTimeline) activeTimeline.kill()
+  startMusicOnUserGesture()
   finishOpening()
 }
 </script>
