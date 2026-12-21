@@ -119,6 +119,33 @@ function emptyGuest(index = 1): DraftGuest {
   }
 }
 
+function syncGuestsToSeatCount(rawCount: number | string) {
+  const num = Number(rawCount)
+  if (!Number.isFinite(num) || num < 1) return
+  const target = Math.min(25, Math.floor(num))
+  while (draft.guests.length < target) {
+    draft.guests.push(emptyGuest(draft.guests.length + 1))
+  }
+  if (draft.guests.length > target) {
+    draft.guests.splice(target)
+  }
+}
+
+watch(
+  () => draft.reservedSeats,
+  (val) => {
+    if (!showModal.value) return
+    syncGuestsToSeatCount(val)
+  }
+)
+
+function normalizeReservedSeatsOnBlur() {
+  const num = Number(draft.reservedSeats)
+  const clamped = Number.isFinite(num) && num >= 1 ? Math.min(25, Math.floor(num)) : Math.max(1, draft.guests.length)
+  draft.reservedSeats = clamped
+  syncGuestsToSeatCount(clamped)
+}
+
 function openCreateModal() {
   editingGroupId.value = null
   modalError.value = null
@@ -137,7 +164,6 @@ function openEditModal(grp: AdminInvitationGroup) {
   modalError.value = null
   draft.groupName = grp.group_name
   draft.householdLabel = grp.household_label || ''
-  draft.reservedSeats = grp.reserved_seats
   draft.notes = grp.notes || ''
   draft.customInvitationCode = grp.invitation.invitation_code
   draft.personalMessageOverride = grp.invitation.personal_message_override || ''
@@ -153,19 +179,16 @@ function openEditModal(grp: AdminInvitationGroup) {
     customRoleTitle: g.role_assignment?.custom_role_title || '',
     customRoleMessage: g.role_assignment?.custom_message || ''
   }))
+  const targetSeats = Math.max(grp.reserved_seats, draft.guests.length, 1)
+  draft.reservedSeats = targetSeats
+  syncGuestsToSeatCount(targetSeats)
   showModal.value = true
-}
-
-function addDraftGuest() {
-  draft.guests.push(emptyGuest(draft.guests.length + 1))
-  if (draft.reservedSeats < draft.guests.length) {
-    draft.reservedSeats = draft.guests.length
-  }
 }
 
 function removeDraftGuest(index: number) {
   if (draft.guests.length <= 1) return
   draft.guests.splice(index, 1)
+  draft.reservedSeats = draft.guests.length
 }
 
 async function saveGroup() {
@@ -656,6 +679,7 @@ onMounted(loadGroups)
                   max="25"
                   required
                   class="mt-1 w-full rounded-xl border border-champagne-dark bg-ivory-cream px-3.5 py-2 text-sm text-navy"
+                  @blur="normalizeReservedSeatsOnBlur"
                 />
               </div>
             </div>
@@ -692,14 +716,9 @@ onMounted(loadGroups)
                 <h4 class="font-heading text-sm font-bold uppercase tracking-wider text-rust">
                   Invited Guests ({{ draft.guests.length }})
                 </h4>
-                <button
-                  type="button"
-                  class="inline-flex items-center gap-1 rounded-full border border-rust/40 px-3 py-1 text-xs font-semibold text-rust hover:bg-rust hover:text-ivory"
-                  @click="addDraftGuest"
-                >
-                  <Plus class="h-3.5 w-3.5" />
-                  <span>Add Companion</span>
-                </button>
+                <span class="font-body text-[11px] text-navy/65">
+                  Matches Reserved Seats automatically
+                </span>
               </div>
 
               <div
