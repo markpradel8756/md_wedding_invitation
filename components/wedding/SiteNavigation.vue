@@ -19,6 +19,7 @@ const navLinks = computed(() => {
   if (vis.gallery) items.push({ label: 'Gallery', href: '#gallery' })
   items.push({ label: 'Countdown', href: '#countdown' })
   if (vis.dress_code) items.push({ label: 'Attire', href: '#color-palette' })
+  if (vis.monetary_gift) items.push({ label: 'Gifts', href: '#gifts' })
   if (vis.faqs) items.push({ label: 'FAQs', href: '#faqs' })
   if (vis.rsvp) items.push({ label: 'RSVP', href: '#rsvp' })
   return items

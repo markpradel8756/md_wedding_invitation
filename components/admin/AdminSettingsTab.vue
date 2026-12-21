@@ -67,6 +67,7 @@ async function saveSettings() {
         entourage_usher_message: settings.value.entourage_usher_message,
         entourage_usher_question: settings.value.entourage_usher_question,
         dress_code: settings.value.dress_code,
+        monetary_gift: settings.value.monetary_gift,
         love_story: settings.value.love_story,
         faqs: settings.value.faqs,
         entourage_list: settings.value.entourage_list
@@ -169,6 +170,7 @@ const sectionLabels: Record<string, string> = {
   wedding_program: 'Wedding Program',
   venue_maps: 'Venue Maps & Directions',
   dress_code: 'Dress Code Guidance',
+  monetary_gift: 'Monetary Gift & QR Code',
   faqs: 'Frequently Asked Questions',
   guest_messages: 'Guest Messages Wall',
   rsvp: 'Guest RSVP Section'

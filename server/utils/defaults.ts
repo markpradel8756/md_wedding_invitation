@@ -80,6 +80,18 @@ export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
     ladies: 'Floor-length or midi formal dress in navy blue, burnt orange, rust, or champagne tones. Please reserve ivory and white for the bride.',
     notes: 'Further venue-specific attire notes will be shared once all wedding details are finalized.'
   },
+  monetary_gift: {
+    title: 'A Note on Gifts',
+    subtitle: 'Your presence is truly the greatest gift of all',
+    message:
+      'Having you celebrate with us, share in our joy, and lift us up in prayer as we begin our life together is more than we could ever ask for. Please know that there is zero pressure or expectation for any gift—your love, time, and presence mean the world to us.\n\nShould you still wish to bless us with a gift as we build our new home and future together, a monetary gift would be received with the deepest gratitude and warmest hearts.',
+    thank_you_note:
+      'From the bottom of our hearts, thank you for your kindness, generosity, and love. May your thoughtfulness return to you a hundredfold.',
+    bank_or_wallet_label: '',
+    account_name: '',
+    account_number: '',
+    qr_image_url: null
+  },
   love_story: [
     {
       year: 'Chapter I',
@@ -128,6 +140,7 @@ export const DEFAULT_WEDDING_SETTINGS: WeddingSettings = {
     wedding_program: true,
     venue_maps: true,
     dress_code: true,
+    monetary_gift: true,
     faqs: true,
     guest_messages: true,
     rsvp: true

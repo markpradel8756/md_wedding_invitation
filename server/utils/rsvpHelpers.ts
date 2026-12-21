@@ -33,6 +33,10 @@ export async function fetchWeddingSettings(supabase: SupabaseClient): Promise<We
       ...DEFAULT_WEDDING_SETTINGS.dress_code,
       ...(data.dress_code || {})
     },
+    monetary_gift: {
+      ...DEFAULT_WEDDING_SETTINGS.monetary_gift,
+      ...(data.monetary_gift || {})
+    },
     section_visibility: {
       ...DEFAULT_WEDDING_SETTINGS.section_visibility,
       ...(data.section_visibility || {})

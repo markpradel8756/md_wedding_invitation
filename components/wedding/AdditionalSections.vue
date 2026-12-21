@@ -303,6 +303,11 @@ function formatMessageDate(iso: string) {
 
   <WeddingCountdown :settings="settings" />
   <WeddingColorPaletteSection v-if="vis.dress_code" :dress-code="settings.dress_code" show-dress-code />
+  <WeddingMonetaryGiftSection
+    v-if="vis.monetary_gift"
+    :gift="settings.monetary_gift"
+    :couple-names="`${settings.partner_one_name} & ${settings.partner_two_name}`"
+  />
 
   <div class="space-y-16 py-6 sm:space-y-24 [&>section]:scroll-mt-20">
     <!-- FREQUENTLY ASKED QUESTIONS -->

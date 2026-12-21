@@ -30,7 +30,8 @@ const requestSchema = z.object({
   mimeType: z.string().trim().max(120).optional().default(''),
   sizeBytes: z.number().int().positive(),
   assetType: z.enum(['couple_photo', 'gallery_photo', 'audio', 'decorative']).default('gallery_photo'),
-  category: z.enum(GALLERY_CATEGORIES).optional().default('gallery')
+  category: z.enum(GALLERY_CATEGORIES).optional().default('gallery'),
+  purpose: z.enum(['gallery', 'gift_qr']).optional().default('gallery')
 })
 
 export default defineEventHandler(async (event) => {
@@ -91,7 +92,7 @@ export default defineEventHandler(async (event) => {
     .slice(0, 80)
 
   const bucketName = isAudio ? 'wedding-audio' : 'wedding-photos'
-  const folder = isAudio ? 'music' : 'gallery'
+  const folder = isAudio ? 'music' : parsed.data.purpose === 'gift_qr' ? 'gifts' : 'gallery'
   const storagePath = `${folder}/${Date.now()}-${safeBaseName}`
 
   const { data: signed, error } = await supabase.storage

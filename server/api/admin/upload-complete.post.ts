@@ -15,6 +15,7 @@ const completeSchema = z.object({
   caption: z.string().trim().max(300).optional().default(''),
   artist: z.string().trim().max(120).optional().default(''),
   category: z.enum(GALLERY_CATEGORIES).optional().default('gallery'),
+  purpose: z.enum(['gallery', 'gift_qr']).optional().default('gallery'),
   rotationDeg: z.number().min(-15).max(15).optional().default(0)
 })
 
@@ -70,6 +71,28 @@ export default defineEventHandler(async (event) => {
         updated_by: admin.id
       })
       .eq('singleton_key', 'primary')
+  } else if (data.purpose === 'gift_qr') {
+    const { data: currentRow } = await supabase
+      .from('wedding_settings')
+      .select('monetary_gift')
+      .eq('singleton_key', 'primary')
+      .maybeSingle()
+
+    const currentGift =
+      currentRow && typeof currentRow.monetary_gift === 'object' && currentRow.monetary_gift
+        ? (currentRow.monetary_gift as Record<string, unknown>)
+        : {}
+
+    await supabase
+      .from('wedding_settings')
+      .update({
+        monetary_gift: {
+          ...currentGift,
+          qr_image_url: publicUrl
+        },
+        updated_by: admin.id
+      })
+      .eq('singleton_key', 'primary')
   } else {
     const { data: insertedGallery } = await supabase
       .from('gallery_images')
@@ -90,7 +113,12 @@ export default defineEventHandler(async (event) => {
   await logActivity(supabase, event, {
     actorType: 'admin',
     actorId: admin.id,
-    action: data.assetType === 'audio' ? 'audio_uploaded' : 'photo_uploaded',
+    action:
+      data.assetType === 'audio'
+        ? 'audio_uploaded'
+        : data.purpose === 'gift_qr'
+          ? 'gift_qr_uploaded'
+          : 'photo_uploaded',
     entityType: 'media_asset',
     entityId: asset.id,
     metadata: { bucketName: data.bucketName, fileName: data.fileName, sizeBytes: data.sizeBytes }
@@ -99,6 +127,7 @@ export default defineEventHandler(async (event) => {
   return {
     ok: true,
     asset,
+    public_url: publicUrl,
     gallery: galleryRecord
   }
 })

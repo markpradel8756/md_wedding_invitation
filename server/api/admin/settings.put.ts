@@ -36,6 +36,18 @@ const settingsSchema = z.object({
       notes: z.string().max(600)
     })
     .optional(),
+  monetary_gift: z
+    .object({
+      title: z.string().trim().max(120),
+      subtitle: z.string().trim().max(240),
+      message: z.string().max(3000),
+      thank_you_note: z.string().max(1000),
+      bank_or_wallet_label: z.string().trim().max(120),
+      account_name: z.string().trim().max(140),
+      account_number: z.string().trim().max(100),
+      qr_image_url: z.string().trim().max(1000).nullable()
+    })
+    .optional(),
   love_story: z
     .array(
       z.object({

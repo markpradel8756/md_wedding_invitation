@@ -14,6 +14,17 @@ export interface DressCodeConfig {
   notes: string
 }
 
+export interface MonetaryGiftConfig {
+  title: string
+  subtitle: string
+  message: string
+  thank_you_note: string
+  bank_or_wallet_label: string
+  account_name: string
+  account_number: string
+  qr_image_url: string | null
+}
+
 export interface LoveStoryItem {
   year: string
   title: string
@@ -40,6 +51,7 @@ export interface SectionVisibility {
   wedding_program: boolean
   venue_maps: boolean
   dress_code: boolean
+  monetary_gift: boolean
   faqs: boolean
   guest_messages: boolean
   rsvp: boolean
@@ -72,6 +84,7 @@ export interface WeddingSettings {
   background_music_title: string
   background_music_artist: string
   dress_code: DressCodeConfig
+  monetary_gift: MonetaryGiftConfig
   love_story: LoveStoryItem[]
   faqs: FaqItem[]
   entourage_list: EntourageMemberItem[]

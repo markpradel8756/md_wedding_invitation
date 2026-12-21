@@ -88,6 +88,7 @@ create table if not exists public.wedding_settings (
   background_music_title text not null default 'Our Wedding Song',
   background_music_artist text not null default 'Mark & Desiree',
   dress_code jsonb not null default '{}'::jsonb,
+  monetary_gift jsonb not null default '{}'::jsonb,
   love_story jsonb not null default '[]'::jsonb,
   faqs jsonb not null default '[]'::jsonb,
   section_visibility jsonb not null default '{
@@ -99,6 +100,7 @@ create table if not exists public.wedding_settings (
     "wedding_program": true,
     "venue_maps": true,
     "dress_code": true,
+    "monetary_gift": true,
     "faqs": true,
     "guest_messages": true,
     "rsvp": true

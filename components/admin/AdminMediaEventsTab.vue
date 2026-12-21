@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Calendar, Image as ImageIcon, Music, Plus, Trash2, Upload } from 'lucide-vue-next'
-import type { GalleryCategory, GalleryImage, WeddingEvent, WeddingSettings } from '~/types/wedding'
+import { Calendar, Gift, Image as ImageIcon, Music, Plus, Trash2, Upload } from 'lucide-vue-next'
+import type { GalleryCategory, GalleryImage, MonetaryGiftConfig, WeddingEvent, WeddingSettings } from '~/types/wedding'
 
 const emit = defineEmits<{
   (e: 'changed'): void
@@ -43,6 +43,21 @@ const audioArtist = ref('')
 const uploadingAudio = ref(false)
 const savingAudioMeta = ref(false)
 
+// Monetary Gift & QR Code Form
+const giftQrFile = ref<File | null>(null)
+const uploadingGiftQr = ref(false)
+const savingGift = ref(false)
+const giftForm = reactive<MonetaryGiftConfig>({
+  title: 'A Note on Gifts',
+  subtitle: 'Your presence is truly the greatest gift of all',
+  message: '',
+  thank_you_note: '',
+  bank_or_wallet_label: '',
+  account_name: '',
+  account_number: '',
+  qr_image_url: null
+})
+
 function showNotice(msg: string) {
   notice.value = msg
   errorMsg.value = null
@@ -65,6 +80,9 @@ async function loadData() {
     audioAssets.value = setRes.audio_assets
     audioTitle.value = setRes.settings.background_music_title || ''
     audioArtist.value = setRes.settings.background_music_artist || ''
+    if (setRes.settings.monetary_gift) {
+      Object.assign(giftForm, setRes.settings.monetary_gift)
+    }
   } finally {
     loading.value = false
   }
@@ -111,8 +129,9 @@ function onPhotoChange(e: Event) {
 
 async function uploadDirectToSupabase(params: {
   file: File
-  assetType: 'gallery_photo' | 'audio'
+  assetType: 'gallery_photo' | 'audio' | 'decorative'
   category?: GalleryCategory
+  purpose?: 'gallery' | 'gift_qr'
   title?: string
   caption?: string
   artist?: string
@@ -131,7 +150,8 @@ async function uploadDirectToSupabase(params: {
       mimeType: params.file.type || '',
       sizeBytes: params.file.size,
       assetType: params.assetType,
-      category: params.category || 'gallery'
+      category: params.category || 'gallery',
+      purpose: params.purpose || 'gallery'
     }
   })
 
@@ -151,7 +171,7 @@ async function uploadDirectToSupabase(params: {
   }
 
   // 3. Register uploaded asset in PostgreSQL
-  return await $fetch<{ gallery: GalleryImage | null }>('/api/admin/upload-complete', {
+  return await $fetch<{ gallery: GalleryImage | null; public_url?: string }>('/api/admin/upload-complete', {
     method: 'POST',
     body: {
       bucketName: signed.bucketName,
@@ -164,6 +184,7 @@ async function uploadDirectToSupabase(params: {
       caption: params.caption || '',
       artist: params.artist || '',
       category: params.category || 'gallery',
+      purpose: params.purpose || 'gallery',
       rotationDeg: params.rotationDeg || 0
     }
   })
@@ -268,6 +289,71 @@ async function clearBackgroundMusic() {
   await loadData()
   showNotice('Cleared custom background audio track.')
   emit('changed')
+}
+
+function onGiftQrChange(e: Event) {
+  giftQrFile.value = (e.target as HTMLInputElement).files?.[0] || null
+}
+
+async function uploadGiftQr() {
+  if (!giftQrFile.value) {
+    errorMsg.value = 'Please choose a QR code image (JPG, PNG, WEBP).'
+    return
+  }
+  uploadingGiftQr.value = true
+  errorMsg.value = null
+  try {
+    const res = await uploadDirectToSupabase({
+      file: giftQrFile.value,
+      assetType: 'decorative',
+      purpose: 'gift_qr',
+      title: giftForm.bank_or_wallet_label || 'Monetary Gift QR Code'
+    })
+    if (res.public_url) {
+      giftForm.qr_image_url = res.public_url
+    }
+    giftQrFile.value = null
+    await saveMonetaryGift('Monetary gift QR code uploaded and published!')
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || err?.message || 'QR code upload failed.'
+  } finally {
+    uploadingGiftQr.value = false
+  }
+}
+
+async function saveMonetaryGift(successText = 'Saved monetary gift details and message.') {
+  savingGift.value = true
+  errorMsg.value = null
+  try {
+    const res = await $fetch<{ settings: WeddingSettings }>('/api/admin/settings', {
+      method: 'PUT',
+      body: {
+        monetary_gift: {
+          title: giftForm.title.trim() || 'A Note on Gifts',
+          subtitle: giftForm.subtitle.trim(),
+          message: giftForm.message,
+          thank_you_note: giftForm.thank_you_note,
+          bank_or_wallet_label: giftForm.bank_or_wallet_label.trim(),
+          account_name: giftForm.account_name.trim(),
+          account_number: giftForm.account_number.trim(),
+          qr_image_url: giftForm.qr_image_url || null
+        }
+      }
+    })
+    settings.value = res.settings
+    Object.assign(giftForm, res.settings.monetary_gift)
+    showNotice(successText)
+    emit('changed')
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || err?.message || 'Failed to save monetary gift details.'
+  } finally {
+    savingGift.value = false
+  }
+}
+
+async function clearGiftQr() {
+  giftForm.qr_image_url = null
+  await saveMonetaryGift('Removed monetary gift QR code image.')
 }
 
 onMounted(loadData)
@@ -393,7 +479,165 @@ onMounted(loadData)
       </div>
     </div>
 
-    <!-- 3. Ceremony, Reception, Wedding Program & Venue Maps -->
+    <!-- 3. Monetary Gift & QR Code -->
+    <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
+      <div class="flex items-center gap-2">
+        <Gift class="h-5 w-5 text-burnt-orange" />
+        <h2 class="font-heading text-xl font-semibold text-navy">Monetary Gift &amp; QR Code</h2>
+      </div>
+      <p class="mt-1 font-body text-xs text-navy/70">
+        Upload your GCash, Maya, or bank QR code picture and customize your heartfelt gift &amp; thank-you message.
+      </p>
+
+      <!-- Current QR Preview -->
+      <div
+        v-if="giftForm.qr_image_url"
+        class="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-champagne bg-champagne/25 p-4"
+      >
+        <div class="h-28 w-28 overflow-hidden rounded-lg border border-champagne bg-white p-1.5">
+          <img
+            :src="giftForm.qr_image_url"
+            alt="Monetary Gift QR Code Preview"
+            class="h-full w-full object-contain"
+          />
+        </div>
+        <div class="flex-1 min-w-[180px]">
+          <p class="text-xs font-bold text-navy">
+            {{ giftForm.bank_or_wallet_label || 'Active Gift QR Code' }}
+          </p>
+          <p v-if="giftForm.account_name" class="text-[11px] text-navy/75">
+            {{ giftForm.account_name }}
+          </p>
+          <p v-if="giftForm.account_number" class="font-mono text-[11px] text-navy/65">
+            {{ giftForm.account_number }}
+          </p>
+          <button
+            type="button"
+            class="mt-2 text-xs font-semibold text-rust underline"
+            @click="clearGiftQr"
+          >
+            Remove QR Image
+          </button>
+        </div>
+      </div>
+
+      <!-- QR Upload & Details Form -->
+      <div class="mt-4 space-y-3 rounded-xl border border-champagne-dark bg-ivory-cream p-4">
+        <div class="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-champagne-dark bg-ivory p-3">
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            class="min-w-0 flex-1 text-xs text-navy"
+            @change="onGiftQrChange"
+          />
+          <button
+            type="button"
+            class="btn-rust py-2 text-xs"
+            :disabled="uploadingGiftQr"
+            @click="uploadGiftQr"
+          >
+            <Upload class="h-3.5 w-3.5" />
+            <span>{{ uploadingGiftQr ? 'Uploading QR...' : 'Upload QR Picture' }}</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
+              Section Title
+            </label>
+            <input
+              v-model="giftForm.title"
+              type="text"
+              placeholder="A Note on Gifts"
+              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
+              Subtitle
+            </label>
+            <input
+              v-model="giftForm.subtitle"
+              type="text"
+              placeholder="Your presence is truly the greatest gift of all"
+              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
+              Bank / E-Wallet Label (Optional)
+            </label>
+            <input
+              v-model="giftForm.bank_or_wallet_label"
+              type="text"
+              placeholder="e.g., GCash / Maya / BPI"
+              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
+              Account Name (Optional)
+            </label>
+            <input
+              v-model="giftForm.account_name"
+              type="text"
+              placeholder="e.g., Mark & Desiree"
+              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
+              Account Number (Optional)
+            </label>
+            <input
+              v-model="giftForm.account_number"
+              type="text"
+              placeholder="e.g., 09XX XXX XXXX"
+              class="w-full rounded-lg border border-champagne bg-ivory px-3 py-1.5 text-xs text-navy"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
+            Kind-Hearted Gift Message
+          </label>
+          <textarea
+            v-model="giftForm.message"
+            rows="4"
+            class="w-full rounded-lg border border-champagne bg-ivory p-2.5 text-xs leading-relaxed text-navy"
+          />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/70">
+            Thank-You Note
+          </label>
+          <textarea
+            v-model="giftForm.thank_you_note"
+            rows="2"
+            class="w-full rounded-lg border border-champagne bg-ivory p-2.5 text-xs leading-relaxed text-navy"
+          />
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button
+            type="button"
+            class="rounded-full bg-navy px-5 py-2 text-xs font-semibold text-ivory transition hover:bg-rust"
+            :disabled="savingGift"
+            @click="saveMonetaryGift()"
+          >
+            {{ savingGift ? 'Saving...' : 'Save Gift Details' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Ceremony, Reception, Wedding Program & Venue Maps -->
     <div class="rounded-2xl border border-champagne bg-ivory p-6 shadow-sm">
       <div class="flex items-center gap-2">
         <Calendar class="h-5 w-5 text-burnt-orange" />

@@ -37,6 +37,16 @@ export function useWeddingSite() {
           ladies: '',
           notes: ''
         },
+        monetary_gift: {
+          title: 'A Note on Gifts',
+          subtitle: 'Your presence is truly the greatest gift of all',
+          message: '',
+          thank_you_note: '',
+          bank_or_wallet_label: '',
+          account_name: '',
+          account_number: '',
+          qr_image_url: null
+        },
         love_story: [],
         faqs: [],
         entourage_list: [],
@@ -49,6 +59,7 @@ export function useWeddingSite() {
           wedding_program: true,
           venue_maps: true,
           dress_code: true,
+          monetary_gift: true,
           faqs: true,
           guest_messages: true,
           rsvp: true
