@@ -17,7 +17,7 @@ const CHAPTER_META: Array<{ id: ChapterId; label: string }> = [
   { id: 'all', label: 'Full Entourage' },
   { id: 'family', label: 'Parents & Witnesses' },
   { id: 'ministry', label: 'Ministry & Program' },
-  { id: 'bridal', label: 'Bridal Party' },
+  { id: 'bridal', label: 'Standing With Us' },
   { id: 'ushers', label: 'Ushers & Usherettes' },
   { id: 'special', label: 'Special Roles' }
 ]
