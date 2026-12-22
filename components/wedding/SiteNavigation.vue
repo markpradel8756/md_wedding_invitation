@@ -62,16 +62,26 @@ const navLinks = computed(() => {
         </NuxtLink>
       </div>
 
-      <!-- Mobile Menu Toggle -->
-      <button
-        type="button"
-        class="flex h-10 w-10 items-center justify-center rounded-full border border-champagne/35 text-champagne xl:hidden"
-        :aria-label="mobileOpen ? 'Close menu' : 'Open menu'"
-        @click="mobileOpen = !mobileOpen"
-      >
-        <X v-if="mobileOpen" class="h-5 w-5" />
-        <Menu v-else class="h-5 w-5" />
-      </button>
+      <!-- Mobile Quick RSVP + Menu Toggle -->
+      <div class="flex items-center gap-2.5 xl:hidden">
+        <a
+          v-if="visibility.rsvp"
+          href="#rsvp"
+          class="rounded-full bg-burnt-orange px-4 py-1.5 font-heading text-xs font-semibold uppercase tracking-[0.18em] text-ivory shadow-sm transition hover:bg-rust"
+          @click="mobileOpen = false"
+        >
+          RSVP
+        </a>
+        <button
+          type="button"
+          class="flex h-10 w-10 items-center justify-center rounded-full border border-champagne/35 text-champagne"
+          :aria-label="mobileOpen ? 'Close menu' : 'Open menu'"
+          @click="mobileOpen = !mobileOpen"
+        >
+          <X v-if="mobileOpen" class="h-5 w-5" />
+          <Menu v-else class="h-5 w-5" />
+        </button>
+      </div>
     </div>
 
     <!-- Mobile Dropdown -->
